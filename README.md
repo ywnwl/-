@@ -18,7 +18,7 @@ CREATE DATABASE hospital_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 
 - 数据库：`hospital_management`
 - 用户名：`root`
-- 密码：`root`
+- 密码：`123456`
 
 如需修改，编辑 `backend/src/main/resources/application.properties`。
 
@@ -48,8 +48,24 @@ npm run dev
 | --- | --- | --- |
 | 管理员 | `admin` | `admin123` |
 | 患者 | `patient` | `patient123` |
+| 患者 | `patient_liu` | `patient123` |
+| 患者 | `patient_wang` | `patient123` |
+| 患者 | `patient_chen` | `patient123` |
 | 医生 | `doctor` | `doctor123` |
+| 医生 | `doctor_wang` | `doctor123` |
+| 医生 | `doctor_chen` | `doctor123` |
+| 医生 | `doctor_zhao` | `doctor123` |
+| 医生 | `doctor_liu` | `doctor123` |
+| 医生 | `doctor_sun` | `doctor123` |
 | 药师 | `pharmacist` | `pharmacist123` |
+| 药师 | `pharmacist_wu` | `pharmacist123` |
+| 药师 | `pharmacist_sun` | `pharmacist123` |
+
+账号密码也可以直接在 MySQL 中查看：
+
+```sql
+SELECT username, password, real_name, role, status FROM users ORDER BY role, username;
+```
 
 ## 核心业务流程
 

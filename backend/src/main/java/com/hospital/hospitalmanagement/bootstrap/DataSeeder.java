@@ -59,13 +59,29 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         Department cardiology = departmentRepository.save(department("心内科", "门诊楼三层"));
-        departmentRepository.save(department("呼吸科", "门诊楼二层"));
-        departmentRepository.save(department("儿科", "门诊楼一层"));
+        Department respiratory = departmentRepository.save(department("呼吸科", "门诊楼二层"));
+        Department pediatrics = departmentRepository.save(department("儿科", "门诊楼一层"));
+        Department gastroenterology = departmentRepository.save(department("消化内科", "门诊楼三层A区"));
+        Department neurology = departmentRepository.save(department("神经内科", "门诊楼四层B区"));
+        Department orthopedics = departmentRepository.save(department("骨科", "门诊楼二层C区"));
+        departmentRepository.save(department("皮肤科", "门诊楼一层D区"));
+        departmentRepository.save(department("妇产科", "门诊楼五层A区"));
+        departmentRepository.save(department("中医科", "门诊楼四层C区"));
 
         User admin = userRepository.save(user("admin", "admin123", "系统管理员", "13800000000", Role.ADMIN, UserStatus.ACTIVE));
         User patientUser = userRepository.save(user("patient", "patient123", "初始病人", "13800000001", Role.PATIENT, UserStatus.ACTIVE));
         User doctorUser = userRepository.save(user("doctor", "doctor123", "张医生", "13800000002", Role.DOCTOR, UserStatus.ACTIVE));
         User pharmacistUser = userRepository.save(user("pharmacist", "pharmacist123", "李药师", "13800000003", Role.PHARMACIST, UserStatus.ACTIVE));
+        User doctorWangUser = userRepository.save(user("doctor_wang", "doctor123", "王医生", "13800001001", Role.DOCTOR, UserStatus.ACTIVE));
+        User doctorChenUser = userRepository.save(user("doctor_chen", "doctor123", "陈医生", "13800001002", Role.DOCTOR, UserStatus.ACTIVE));
+        User doctorZhaoUser = userRepository.save(user("doctor_zhao", "doctor123", "赵医生", "13800001003", Role.DOCTOR, UserStatus.ACTIVE));
+        User doctorLiuUser = userRepository.save(user("doctor_liu", "doctor123", "刘医生", "13800001004", Role.DOCTOR, UserStatus.ACTIVE));
+        User doctorSunUser = userRepository.save(user("doctor_sun", "doctor123", "孙医生", "13800001005", Role.DOCTOR, UserStatus.ACTIVE));
+        User pharmacistWuUser = userRepository.save(user("pharmacist_wu", "pharmacist123", "吴药师", "13800002001", Role.PHARMACIST, UserStatus.ACTIVE));
+        User pharmacistSunUser = userRepository.save(user("pharmacist_sun", "pharmacist123", "孙药师", "13800002002", Role.PHARMACIST, UserStatus.ACTIVE));
+        User patientLiuUser = userRepository.save(user("patient_liu", "patient123", "刘女士", "13800003001", Role.PATIENT, UserStatus.ACTIVE));
+        User patientWangUser = userRepository.save(user("patient_wang", "patient123", "王先生", "13800003002", Role.PATIENT, UserStatus.ACTIVE));
+        User patientChenUser = userRepository.save(user("patient_chen", "patient123", "陈同学", "13800003003", Role.PATIENT, UserStatus.ACTIVE));
 
         Patient patient = new Patient();
         patient.setUser(patientUser);
@@ -73,6 +89,9 @@ public class DataSeeder implements CommandLineRunner {
         patient.setAge(30);
         patient.setMedicalCardNo("MC100001");
         patientRepository.save(patient);
+        patientRepository.save(patient(patientLiuUser, "女", 34, "110101199201010021", "北京市朝阳区", "MC100101"));
+        patientRepository.save(patient(patientWangUser, "男", 45, "110101198102020033", "北京市海淀区", "MC100102"));
+        patientRepository.save(patient(patientChenUser, "男", 12, "110101201402020044", "北京市西城区", "MC100103"));
 
         Doctor doctor = new Doctor();
         doctor.setUser(doctorUser);
@@ -82,16 +101,30 @@ public class DataSeeder implements CommandLineRunner {
         doctor.setConsultationFee(BigDecimal.valueOf(20));
         doctor.setIntroduction("擅长心血管常见病诊疗。");
         doctor = doctorRepository.save(doctor);
+        Doctor doctorWang = doctorRepository.save(doctor(doctorWangUser, respiratory, "副主任医师", "呼吸系统感染、慢阻肺、哮喘", 25, "长期从事呼吸系统疾病门诊诊疗。"));
+        Doctor doctorChen = doctorRepository.save(doctor(doctorChenUser, pediatrics, "主治医师", "儿童发热、咳嗽、消化不良", 18, "擅长儿童常见病和儿童保健咨询。"));
+        Doctor doctorZhao = doctorRepository.save(doctor(doctorZhaoUser, gastroenterology, "主任医师", "胃炎、胃溃疡、肝胆疾病", 28, "擅长消化内镜评估及消化系统慢病管理。"));
+        Doctor doctorLiu = doctorRepository.save(doctor(doctorLiuUser, neurology, "副主任医师", "脑血管病、头痛、眩晕", 30, "专注神经系统常见疾病诊断与随访。"));
+        Doctor doctorSun = doctorRepository.save(doctor(doctorSunUser, orthopedics, "主治医师", "关节疼痛、腰椎疾病、运动损伤", 22, "擅长骨科门诊常见病处理及康复建议。"));
 
         Pharmacist pharmacist = new Pharmacist();
         pharmacist.setUser(pharmacistUser);
         pharmacist.setEmployeeNo("PH1001");
         pharmacist.setTitle("主管药师");
         pharmacistRepository.save(pharmacist);
+        pharmacistRepository.save(pharmacist(pharmacistWuUser, "PH1002", "主管药师"));
+        pharmacistRepository.save(pharmacist(pharmacistSunUser, "PH1003", "药师"));
 
         scheduleRepository.save(schedule(doctor, LocalDate.now().plusDays(1), "上午", 30));
         scheduleRepository.save(schedule(doctor, LocalDate.now().plusDays(1), "下午", 25));
         scheduleRepository.save(schedule(doctor, LocalDate.now().plusDays(2), "上午", 30));
+        for (Doctor item : new Doctor[] { doctorWang, doctorChen, doctorZhao, doctorLiu, doctorSun }) {
+            scheduleRepository.save(schedule(item, LocalDate.now().plusDays(1), "上午", 28));
+            scheduleRepository.save(schedule(item, LocalDate.now().plusDays(1), "下午", 24));
+            scheduleRepository.save(schedule(item, LocalDate.now().plusDays(2), "上午", 30));
+            scheduleRepository.save(schedule(item, LocalDate.now().plusDays(2), "下午", 25));
+            scheduleRepository.save(schedule(item, LocalDate.now().plusDays(3), "上午", 26));
+        }
 
         medicineRepository.save(medicine("阿莫西林胶囊", "0.25g*24粒", "盒", BigDecimal.valueOf(18.50), 200));
         medicineRepository.save(medicine("布洛芬片", "0.2g*24片", "盒", BigDecimal.valueOf(12.80), 180));
@@ -99,10 +132,19 @@ public class DataSeeder implements CommandLineRunner {
         medicineRepository.save(medicine("硝酸甘油片", "0.5mg*100片", "瓶", BigDecimal.valueOf(28.00), 90));
         medicineRepository.save(medicine("氯雷他定片", "10mg*6片", "盒", BigDecimal.valueOf(22.00), 120));
         medicineRepository.save(medicine("维生素C片", "100mg*100片", "瓶", BigDecimal.valueOf(9.90), 260));
+        medicineRepository.save(medicine("奥美拉唑肠溶胶囊", "20mg*14粒", "盒", BigDecimal.valueOf(19.80), 150));
+        medicineRepository.save(medicine("蒙脱石散", "3g*10袋", "盒", BigDecimal.valueOf(15.20), 130));
+        medicineRepository.save(medicine("阿司匹林肠溶片", "100mg*30片", "盒", BigDecimal.valueOf(21.60), 170));
+        medicineRepository.save(medicine("缬沙坦胶囊", "80mg*28粒", "盒", BigDecimal.valueOf(36.50), 110));
+        medicineRepository.save(medicine("炉甘石洗剂", "100ml", "瓶", BigDecimal.valueOf(13.50), 95));
+        medicineRepository.save(medicine("云南白药气雾剂", "85g+30g", "盒", BigDecimal.valueOf(45.00), 80));
 
         newsRepository.save(news("智慧门诊服务流程升级", "预约、诊断、处方、发药全流程联动，提升门诊服务效率。", NewsType.NEWS));
         newsRepository.save(news("门诊预约缴费提醒", "预约成功后请在订单页面完成缴费，缴费后号源正式生效。", NewsType.NOTICE));
         newsRepository.save(news("智慧医院门户上线", "医院门户支持新闻公告、在线挂号、医生工作台、药师审方和后台管理。", NewsType.BANNER));
+        newsRepository.save(news("多科室门诊号源开放", "心内科、呼吸科、儿科、消化内科、神经内科等科室已开放未来三日预约号源。", NewsType.NEWS));
+        newsRepository.save(news("药房发药窗口服务时间", "门诊药房工作时间为每日 08:00-17:30，请完成处方缴费后前往窗口取药。", NewsType.NOTICE));
+        newsRepository.save(news("专科门诊服务升级", "系统支持多科室医生排班、患者在线预约、医生诊断开方、药师审方发药。", NewsType.BANNER));
 
     }
 
@@ -125,6 +167,36 @@ public class DataSeeder implements CommandLineRunner {
         user.setStatus(status);
         user.setCreatedAt(LocalDateTime.now());
         return user;
+    }
+
+    private Patient patient(User user, String gender, int age, String idCard, String address, String medicalCardNo) {
+        Patient patient = new Patient();
+        patient.setUser(user);
+        patient.setGender(gender);
+        patient.setAge(age);
+        patient.setIdCard(idCard);
+        patient.setAddress(address);
+        patient.setMedicalCardNo(medicalCardNo);
+        return patient;
+    }
+
+    private Doctor doctor(User user, Department department, String title, String specialty, int fee, String introduction) {
+        Doctor doctor = new Doctor();
+        doctor.setUser(user);
+        doctor.setDepartment(department);
+        doctor.setTitle(title);
+        doctor.setSpecialty(specialty);
+        doctor.setConsultationFee(BigDecimal.valueOf(fee));
+        doctor.setIntroduction(introduction);
+        return doctor;
+    }
+
+    private Pharmacist pharmacist(User user, String employeeNo, String title) {
+        Pharmacist pharmacist = new Pharmacist();
+        pharmacist.setUser(user);
+        pharmacist.setEmployeeNo(employeeNo);
+        pharmacist.setTitle(title);
+        return pharmacist;
     }
 
     private DoctorSchedule schedule(Doctor doctor, LocalDate date, String slot, int quota) {
