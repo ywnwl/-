@@ -1,6 +1,7 @@
 <template>
-  <main class="simple-page">
-    <el-card class="auth-card" shadow="never">
+  <main class="auth-shell">
+    <router-link class="back-link" to="/">返回首页</router-link>
+    <el-card class="auth-card elevated" shadow="never">
       <template #header>
         <div>
           <p class="eyebrow">Identity Login</p>
@@ -30,7 +31,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore, targetPathForRole } from '@/stores/auth'
 
@@ -57,4 +58,10 @@ async function handleLogin() {
     loading.value = false
   }
 }
+
+onMounted(() => {
+  if (route.query.role) {
+    form.role = route.query.role
+  }
+})
 </script>

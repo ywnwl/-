@@ -2,6 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore, targetPathForRole } from '@/stores/auth'
 import HomeView from '@/views/public/HomeView.vue'
 import LoginView from '@/views/public/LoginView.vue'
+import RegisterPatientView from '@/views/public/RegisterPatientView.vue'
+import RegisterDoctorView from '@/views/public/RegisterDoctorView.vue'
+import RegisterPharmacistView from '@/views/public/RegisterPharmacistView.vue'
+import DepartmentsView from '@/views/public/DepartmentsView.vue'
+import DoctorsView from '@/views/public/DoctorsView.vue'
+import NewsView from '@/views/public/NewsView.vue'
 import PlaceholderView from '@/views/public/PlaceholderView.vue'
 
 const protectedRoutes = [
@@ -16,22 +22,25 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: LoginView },
+    { path: '/departments', name: 'departments', component: DepartmentsView },
+    { path: '/doctors', name: 'doctors', component: DoctorsView },
+    { path: '/news', name: 'news', component: NewsView },
     {
       path: '/register/patient',
       name: 'register-patient',
-      component: PlaceholderView,
+      component: RegisterPatientView,
       meta: { title: '患者注册' }
     },
     {
       path: '/register/doctor',
       name: 'register-doctor',
-      component: PlaceholderView,
+      component: RegisterDoctorView,
       meta: { title: '医生注册' }
     },
     {
       path: '/register/pharmacist',
       name: 'register-pharmacist',
-      component: PlaceholderView,
+      component: RegisterPharmacistView,
       meta: { title: '药师注册' }
     },
     ...protectedRoutes.map((route) => ({
