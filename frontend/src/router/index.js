@@ -8,6 +8,7 @@ import RegisterPharmacistView from '@/views/public/RegisterPharmacistView.vue'
 import DepartmentsView from '@/views/public/DepartmentsView.vue'
 import DoctorsView from '@/views/public/DoctorsView.vue'
 import NewsView from '@/views/public/NewsView.vue'
+import NewsDetailView from '@/views/public/NewsDetailView.vue'
 import WorkspaceLayout from '@/layouts/WorkspaceLayout.vue'
 
 const router = createRouter({
@@ -18,6 +19,7 @@ const router = createRouter({
     { path: '/departments', name: 'departments', component: DepartmentsView },
     { path: '/doctors', name: 'doctors', component: DoctorsView },
     { path: '/news', name: 'news', component: NewsView },
+    { path: '/news/:id', name: 'news-detail', component: NewsDetailView },
     {
       path: '/register/patient',
       name: 'register-patient',
@@ -88,7 +90,7 @@ const router = createRouter({
         { path: 'patients', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '患者管理', resource: 'patients' } },
         { path: 'schedules', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '排班管理', resource: 'schedules' } },
         { path: 'medicines', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '药品管理', resource: 'medicines' } },
-        { path: 'news', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '新闻公告', resource: 'news' } },
+        { path: 'news', component: () => import('@/views/admin/AdminNewsView.vue'), meta: { title: '新闻公告' } },
         { path: 'statistics', component: () => import('@/views/admin/AdminStatisticsView.vue'), meta: { title: '订单统计' } }
       ]
     },

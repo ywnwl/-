@@ -42,7 +42,7 @@
     <main class="portal-main">
       <section class="hero-grid">
         <div class="carousel-panel">
-          <el-carousel height="520px" indicator-position="outside" arrow="always">
+          <el-carousel v-if="banners.length" height="520px" indicator-position="outside" arrow="always">
             <el-carousel-item v-for="banner in banners" :key="banner.id || banner.title">
               <article class="hero-slide" :style="{ backgroundImage: `url(${banner.imageUrl || heroImage})` }">
                 <div class="hero-copy">
@@ -60,6 +60,13 @@
               </article>
             </el-carousel-item>
           </el-carousel>
+          <article v-else class="hero-slide hero-empty" :style="{ backgroundImage: `url(${heroImage})` }">
+            <div class="hero-copy">
+              <p class="eyebrow">Medical Service</p>
+              <h1>暂无轮播内容</h1>
+              <p>请在后台“新闻公告”中新增类型为“首页轮播”的启用内容。</p>
+            </div>
+          </article>
         </div>
 
         <aside class="news-window">
@@ -71,17 +78,19 @@
             <el-tab-pane label="医院新闻" name="news">
               <ul class="compact-list">
                 <li v-for="item in news" :key="item.id || item.title">
-                  <span>{{ item.title }}</span>
+                  <router-link :to="`/news/${item.id}`">{{ item.title }}</router-link>
                   <time>{{ formatDate(item.publishedAt) }}</time>
                 </li>
+                <li v-if="news.length === 0" class="empty-list-item">暂无新闻</li>
               </ul>
             </el-tab-pane>
             <el-tab-pane label="通知公告" name="notice">
               <ul class="compact-list">
                 <li v-for="item in notices" :key="item.id || item.title">
-                  <span>{{ item.title }}</span>
+                  <router-link :to="`/news/${item.id}`">{{ item.title }}</router-link>
                   <time>{{ formatDate(item.publishedAt) }}</time>
                 </li>
+                <li v-if="notices.length === 0" class="empty-list-item">暂无公告</li>
               </ul>
             </el-tab-pane>
           </el-tabs>
@@ -148,30 +157,6 @@ import heroImage from '@/assets/hospital-hero.png'
 import { getBanners, getDepartments, getDoctors, getNews, getNotices } from '@/api/home'
 
 const router = useRouter()
-const fallbackBanners = [
-  {
-    id: 'local-1',
-    title: '以患者为中心的智慧医疗服务',
-    content: '整合挂号、诊疗、处方、药房和后台管理流程，构建清晰高效的医院信息管理平台。',
-    imageUrl: heroImage
-  },
-  {
-    id: 'local-2',
-    title: '门诊业务一站式协同',
-    content: '患者预约、医生诊断、药师审方发药与库存扣减形成完整闭环。',
-    imageUrl: heroImage
-  }
-]
-const fallbackNews = [
-  { id: 1, title: '医院门诊综合服务平台试运行', publishedAt: '2026-07-08' },
-  { id: 2, title: '慢病联合门诊优化预约流程', publishedAt: '2026-07-06' },
-  { id: 3, title: '药学服务窗口延长午间值守', publishedAt: '2026-07-01' }
-]
-const fallbackNotices = [
-  { id: 4, title: '暑期门诊排班调整公告', publishedAt: '2026-07-05' },
-  { id: 5, title: '实名制就诊信息填写提示', publishedAt: '2026-07-02' },
-  { id: 6, title: '药品库存盘点期间取药提醒', publishedAt: '2026-06-30' }
-]
 const fallbackDepartments = [
   { id: 1, name: '心血管内科', location: '门诊楼二层' },
   { id: 2, name: '呼吸与危重症医学科', location: '门诊楼三层' },
@@ -186,9 +171,9 @@ const fallbackDoctors = [
   { id: 3, user: { realName: '王璐' }, title: '主治医师', department: { name: '消化内科' } }
 ]
 
-const banners = ref(fallbackBanners)
-const news = ref(fallbackNews)
-const notices = ref(fallbackNotices)
+const banners = ref([])
+const news = ref([])
+const notices = ref([])
 const departments = ref(fallbackDepartments)
 const doctors = ref(fallbackDoctors)
 const services = [
@@ -216,9 +201,9 @@ function formatDate(value) {
 }
 
 onMounted(async () => {
-  banners.value = await getBanners(fallbackBanners)
-  news.value = await getNews(fallbackNews)
-  notices.value = await getNotices(fallbackNotices)
+  banners.value = await getBanners()
+  news.value = await getNews()
+  notices.value = await getNotices()
   departments.value = await getDepartments(fallbackDepartments)
   doctors.value = await getDoctors(fallbackDoctors)
 })

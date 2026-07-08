@@ -100,9 +100,9 @@ public class DataSeeder implements CommandLineRunner {
         medicineRepository.save(medicine("氯雷他定片", "10mg*6片", "盒", BigDecimal.valueOf(22.00), 120));
         medicineRepository.save(medicine("维生素C片", "100mg*100片", "瓶", BigDecimal.valueOf(9.90), 260));
 
-        newsRepository.save(news("智慧门诊服务流程升级", "预约、诊断、发药全流程联动。", NewsType.NEWS));
-        newsRepository.save(news("门诊预约缴费提醒", "预约需完成模拟缴费后生效。", NewsType.NOTICE));
-        newsRepository.save(news("京华智慧医院门户上线", "大图轮播展示医院形象和智慧服务。", NewsType.BANNER));
+        newsRepository.save(news("智慧门诊服务流程升级", "预约、诊断、处方、发药全流程联动，提升门诊服务效率。", NewsType.NEWS));
+        newsRepository.save(news("门诊预约缴费提醒", "预约成功后请在订单页面完成模拟缴费，缴费后号源正式生效。", NewsType.NOTICE));
+        newsRepository.save(news("智慧医院门户上线", "医院门户支持新闻公告、在线挂号、医生工作台、药师审方和后台管理。", NewsType.BANNER));
 
     }
 

@@ -4,17 +4,18 @@
     <section class="subpage-head">
       <p class="eyebrow">News</p>
       <h1>新闻公告</h1>
-      <p>医院动态、门诊调整和业务通知集中查看。</p>
+      <p>这里展示后台发布并启用的真实新闻和通知公告。</p>
     </section>
-    <section class="news-board">
-      <article v-for="item in items" :key="item.id || item.title" class="news-row">
+    <section v-if="items.length" class="news-board">
+      <router-link v-for="item in items" :key="item.id" :to="`/news/${item.id}`" class="news-row">
         <time>{{ formatDate(item.publishedAt) }}</time>
         <div>
           <strong>{{ item.title }}</strong>
-          <p>{{ item.content || '请关注医院门诊服务安排。' }}</p>
+          <p>{{ item.content }}</p>
         </div>
-      </article>
+      </router-link>
     </section>
+    <el-empty v-else description="暂无新闻公告，请在后台新闻公告中发布内容" />
   </main>
 </template>
 
@@ -22,20 +23,14 @@
 import { onMounted, ref } from 'vue'
 import { getNews, getNotices } from '@/api/home'
 
-const fallback = [
-  { id: 1, title: '医院门诊综合服务平台试运行', publishedAt: '2026-07-08' },
-  { id: 2, title: '暑期门诊排班调整公告', publishedAt: '2026-07-05' },
-  { id: 3, title: '实名制就诊信息填写提示', publishedAt: '2026-07-02' }
-]
-const items = ref(fallback)
+const items = ref([])
 
 function formatDate(value) {
   return value ? String(value).slice(0, 10) : '--'
 }
 
 onMounted(async () => {
-  const [news, notices] = await Promise.all([getNews([]), getNotices([])])
-  items.value = [...news, ...notices]
-  if (items.value.length === 0) items.value = fallback
+  const [news, notices] = await Promise.all([getNews(), getNotices()])
+  items.value = [...news, ...notices].sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')))
 })
 </script>

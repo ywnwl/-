@@ -9,8 +9,9 @@ const unwrap = async (request, fallback = []) => {
   }
 }
 
-export const getBanners = (fallback) => unwrap(() => api.get('/home/banners'), fallback)
-export const getNews = (fallback) => unwrap(() => api.get('/home/news'), fallback)
-export const getNotices = (fallback) => unwrap(() => api.get('/home/notices'), fallback)
+export const getBanners = () => unwrap(() => api.get('/home/banners'), [])
+export const getNews = () => unwrap(() => api.get('/home/news'), [])
+export const getNotices = () => unwrap(() => api.get('/home/notices'), [])
+export const getNewsDetail = (id) => api.get(`/home/news/${id}`)
 export const getDepartments = (fallback) => unwrap(() => api.get('/home/departments'), fallback)
 export const getDoctors = (fallback) => unwrap(() => api.get('/home/doctors'), fallback)
