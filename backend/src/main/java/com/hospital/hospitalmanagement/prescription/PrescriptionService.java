@@ -1,0 +1,81 @@
+package com.hospital.hospitalmanagement.prescription;
+
+import com.hospital.hospitalmanagement.common.BusinessException;
+import com.hospital.hospitalmanagement.doctor.Doctor;
+import com.hospital.hospitalmanagement.doctor.DoctorRepository;
+import com.hospital.hospitalmanagement.medicalrecord.MedicalRecord;
+import com.hospital.hospitalmanagement.medicalrecord.MedicalRecordRepository;
+import com.hospital.hospitalmanagement.medicine.Medicine;
+import com.hospital.hospitalmanagement.medicine.MedicineRepository;
+import com.hospital.hospitalmanagement.order.Order;
+import com.hospital.hospitalmanagement.order.OrderRepository;
+import com.hospital.hospitalmanagement.order.OrderStatus;
+import com.hospital.hospitalmanagement.order.OrderType;
+import java.math.BigDecimal;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class PrescriptionService {
+    private final PrescriptionRepository prescriptionRepository;
+    private final PrescriptionItemRepository itemRepository;
+    private final MedicineRepository medicineRepository;
+    private final MedicalRecordRepository medicalRecordRepository;
+    private final DoctorRepository doctorRepository;
+    private final OrderRepository orderRepository;
+
+    public PrescriptionService(PrescriptionRepository prescriptionRepository, PrescriptionItemRepository itemRepository,
+                               MedicineRepository medicineRepository, MedicalRecordRepository medicalRecordRepository,
+                               DoctorRepository doctorRepository, OrderRepository orderRepository) {
+        this.prescriptionRepository = prescriptionRepository;
+        this.itemRepository = itemRepository;
+        this.medicineRepository = medicineRepository;
+        this.medicalRecordRepository = medicalRecordRepository;
+        this.doctorRepository = doctorRepository;
+        this.orderRepository = orderRepository;
+    }
+
+    @Transactional
+    public Prescription createPrescription(Long doctorUserId, CreatePrescriptionRequest request) {
+        Doctor doctor = doctorRepository.findByUserId(doctorUserId)
+                .orElseThrow(() -> new BusinessException("医生信息不存在"));
+        MedicalRecord record = medicalRecordRepository.findById(request.recordId())
+                .orElseThrow(() -> new BusinessException("病历不存在"));
+        if (!record.getDoctor().getId().equals(doctor.getId())) {
+            throw new BusinessException("不能为其他医生的病历开方");
+        }
+        Prescription prescription = new Prescription();
+        prescription.setRecord(record);
+        prescription.setPatient(record.getPatient());
+        prescription.setDoctor(doctor);
+        prescription.setStatus(PrescriptionStatus.PENDING_PAYMENT);
+        prescription = prescriptionRepository.save(prescription);
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (CreatePrescriptionItemRequest itemRequest : request.items()) {
+            Medicine medicine = medicineRepository.findById(itemRequest.medicineId())
+                    .orElseThrow(() -> new BusinessException("药品不存在"));
+            BigDecimal amount = medicine.getPrice().multiply(BigDecimal.valueOf(itemRequest.quantity()));
+            PrescriptionItem item = new PrescriptionItem();
+            item.setPrescription(prescription);
+            item.setMedicine(medicine);
+            item.setQuantity(itemRequest.quantity());
+            item.setUsageText(itemRequest.usageText());
+            item.setDosage(itemRequest.dosage());
+            item.setAmount(amount);
+            itemRepository.save(item);
+            total = total.add(amount);
+        }
+        prescription.setTotalAmount(total);
+
+        Order order = new Order();
+        order.setOrderNo("RXO" + System.currentTimeMillis() + prescription.getId());
+        order.setPatient(record.getPatient());
+        order.setOrderType(OrderType.PRESCRIPTION);
+        order.setRelatedId(prescription.getId());
+        order.setAmount(total);
+        order.setStatus(OrderStatus.UNPAID);
+        orderRepository.save(order);
+        return prescription;
+    }
+}
