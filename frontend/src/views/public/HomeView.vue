@@ -31,6 +31,9 @@
             <el-dropdown-item command="DOCTOR">医生登录</el-dropdown-item>
             <el-dropdown-item command="PHARMACIST">药师登录</el-dropdown-item>
             <el-dropdown-item command="ADMIN">管理员登录</el-dropdown-item>
+            <el-dropdown-item divided command="REGISTER_PATIENT">患者注册</el-dropdown-item>
+            <el-dropdown-item command="REGISTER_DOCTOR">医生注册</el-dropdown-item>
+            <el-dropdown-item command="REGISTER_PHARMACIST">药师注册</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -50,6 +53,7 @@
                     <el-button type="primary" :icon="Calendar" @click="$router.push('/login?role=PATIENT')">
                       在线挂号
                     </el-button>
+                    <el-button :icon="Tickets" @click="$router.push('/register/patient')">新患者注册</el-button>
                     <el-button :icon="OfficeBuilding" @click="$router.push('/departments')">科室查询</el-button>
                   </div>
                 </div>
@@ -82,6 +86,19 @@
             </el-tab-pane>
           </el-tabs>
         </aside>
+      </section>
+
+      <section class="register-strip">
+        <div>
+          <p class="eyebrow">Register</p>
+          <strong>账号注册入口</strong>
+          <span>患者注册后可直接登录；医生和药师注册后需管理员审核。</span>
+        </div>
+        <div class="register-actions">
+          <el-button type="primary" @click="$router.push('/register/patient')">患者注册</el-button>
+          <el-button @click="$router.push('/register/doctor')">医生注册</el-button>
+          <el-button @click="$router.push('/register/pharmacist')">药师注册</el-button>
+        </div>
       </section>
 
       <section class="quick-band">
@@ -182,6 +199,15 @@ const services = [
 ]
 
 function handleIdentity(role) {
+  const registerPaths = {
+    REGISTER_PATIENT: '/register/patient',
+    REGISTER_DOCTOR: '/register/doctor',
+    REGISTER_PHARMACIST: '/register/pharmacist'
+  }
+  if (registerPaths[role]) {
+    router.push(registerPaths[role])
+    return
+  }
   router.push({ path: '/login', query: { role } })
 }
 

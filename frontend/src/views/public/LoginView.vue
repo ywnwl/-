@@ -26,6 +26,12 @@
         <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" />
         <el-button class="full-width" type="primary" native-type="submit" :loading="loading">登录</el-button>
       </el-form>
+      <div class="auth-register-links">
+        <span>没有账号？</span>
+        <router-link to="/register/patient">患者注册</router-link>
+        <router-link to="/register/doctor">医生注册</router-link>
+        <router-link to="/register/pharmacist">药师注册</router-link>
+      </div>
     </el-card>
   </main>
 </template>
