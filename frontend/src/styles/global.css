@@ -1,0 +1,82 @@
+:root {
+  color: #1f2f3d;
+  background: #f5f8fa;
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+  --hm-primary: #006d77;
+  --hm-primary-dark: #004d63;
+  --hm-accent: #b4232a;
+  --hm-surface: #ffffff;
+  --hm-border: #dce6ea;
+  --hm-muted: #647784;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.simple-page {
+  align-items: center;
+  display: flex;
+  min-height: 100vh;
+  padding: 32px;
+  justify-content: center;
+}
+
+.simple-page section,
+.auth-card {
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-radius: 8px;
+  max-width: 760px;
+  padding: 32px;
+  width: 100%;
+}
+
+.eyebrow {
+  color: var(--hm-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+h1 {
+  color: var(--hm-primary-dark);
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.12;
+  margin: 0 0 16px;
+}
+
+p {
+  color: var(--hm-muted);
+  line-height: 1.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--hm-primary);
+  --el-button-border-color: var(--hm-primary);
+  --el-button-hover-bg-color: var(--hm-primary-dark);
+  --el-button-hover-border-color: var(--hm-primary-dark);
+}

@@ -1,0 +1,60 @@
+<template>
+  <main class="simple-page">
+    <el-card class="auth-card" shadow="never">
+      <template #header>
+        <div>
+          <p class="eyebrow">Identity Login</p>
+          <h1>身份登录</h1>
+        </div>
+      </template>
+      <el-form label-position="top" @submit.prevent="handleLogin">
+        <el-form-item label="账号">
+          <el-input v-model="form.username" autocomplete="username" />
+        </el-form-item>
+        <el-form-item label="密码">
+          <el-input v-model="form.password" type="password" autocomplete="current-password" show-password />
+        </el-form-item>
+        <el-form-item label="身份">
+          <el-select v-model="form.role" class="full-width">
+            <el-option label="患者" value="PATIENT" />
+            <el-option label="医生" value="DOCTOR" />
+            <el-option label="药师" value="PHARMACIST" />
+            <el-option label="管理员" value="ADMIN" />
+          </el-select>
+        </el-form-item>
+        <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" />
+        <el-button class="full-width" type="primary" native-type="submit" :loading="loading">登录</el-button>
+      </el-form>
+    </el-card>
+  </main>
+</template>
+
+<script setup>
+import { reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore, targetPathForRole } from '@/stores/auth'
+
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+const loading = ref(false)
+const error = ref('')
+const form = reactive({
+  username: 'patient',
+  password: 'patient123',
+  role: 'PATIENT'
+})
+
+async function handleLogin() {
+  error.value = ''
+  loading.value = true
+  try {
+    const user = await auth.login(form)
+    router.push(route.query.redirect || targetPathForRole(user.role))
+  } catch (err) {
+    error.value = err.message
+  } finally {
+    loading.value = false
+  }
+}
+</script>
