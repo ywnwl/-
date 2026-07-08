@@ -15,7 +15,7 @@
 - Roles: `ADMIN`, `DOCTOR`, `PHARMACIST`, `PATIENT`.
 - Registration rules: patients self-register and become active immediately; doctors and pharmacists self-register with `PENDING` status; administrators are created by an existing administrator.
 - Appointment scheduling: keep simplified doctor schedules with date, morning/afternoon slot, total quota, available quota, and status.
-- Payment: simulated only; no real online payment.
+- Payment: system order payment status is recorded in the project database; no third-party online payment integration is included.
 - Out of scope: inpatient management, lab report upload, procurement, supplier/batch/return management, insurance settlement, complex automatic scheduling, multi-hospital permission model.
 - UI direction: formal hospital portal homepage with a large carousel, top hospital info bar, identity login dropdown, bottom news/notice/quick-service strip, and role-specific workspaces.
 - Existing workspace caveat: the root currently contains an uncommitted Spring Boot scaffold. Task 1 must move it into `backend/` without discarding user changes.
@@ -44,7 +44,7 @@ Backend package layout:
 - `department/`, `doctor/`, `pharmacist/`, `patient/`: profile and reference data.
 - `schedule/`: simplified doctor schedules.
 - `appointment/`: appointment creation, cancellation, payment-linked status changes.
-- `order/`: simulated payment orders.
+- `order/`: registration and prescription payment orders.
 - `record/`: medical records.
 - `prescription/`: prescription, items, review, dispensing.
 - `medicine/`: medicines and inventory logs.
@@ -554,7 +554,7 @@ Rules:
 - Cannot book when `availableQuota <= 0`.
 - Create appointment number as `APT` + current timestamp + patient id.
 - Create registration order using the doctor's `consultationFee`.
-- Payment is simulated by setting `OrderStatus.PAID` and `paidAt`.
+- Payment records are completed by setting `OrderStatus.PAID` and `paidAt`.
 
 - [ ] **Step 3: Implement diagnosis and prescription services**
 
@@ -947,7 +947,7 @@ Spec coverage:
 - Homepage, role login, and registration are covered by Tasks 6 and 7.
 - Patient, doctor, pharmacist, and admin pages are covered by Task 8.
 - Database entities, SQL, seed data, and repositories are covered by Tasks 2 and 4.
-- Appointment, simulated payment, diagnosis, prescription, pharmacist review, dispensing, and inventory deduction are covered by Task 5.
+- Appointment payment, diagnosis, prescription payment, pharmacist review, dispensing, and inventory deduction are covered by Task 5.
 - Testing requirements are covered by Tasks 1, 2, 3, 4, 5, and 9.
 - Out-of-scope items remain excluded from all tasks.
 

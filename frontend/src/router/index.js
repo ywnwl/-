@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createMemoryHistory, createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore, targetPathForRole } from '@/stores/auth'
 import HomeView from '@/views/public/HomeView.vue'
 import LoginView from '@/views/public/LoginView.vue'
@@ -11,9 +11,7 @@ import NewsView from '@/views/public/NewsView.vue'
 import NewsDetailView from '@/views/public/NewsDetailView.vue'
 import WorkspaceLayout from '@/layouts/WorkspaceLayout.vue'
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes: [
+export const routes = [
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/departments', name: 'departments', component: DepartmentsView },
@@ -46,6 +44,7 @@ const router = createRouter({
       children: [
         { path: 'dashboard', component: () => import('@/views/patient/PatientDashboardView.vue'), meta: { title: '患者中心' } },
         { path: 'booking', component: () => import('@/views/patient/PatientBookingView.vue'), meta: { title: '预约挂号' } },
+        { path: 'appointments/new', component: () => import('@/views/patient/PatientBookingView.vue'), meta: { title: '预约挂号' } },
         { path: 'appointments', component: () => import('@/views/patient/PatientAppointmentsView.vue'), meta: { title: '我的预约' } },
         { path: 'orders', component: () => import('@/views/patient/PatientOrdersView.vue'), meta: { title: '缴费订单' } },
         { path: 'records', component: () => import('@/views/patient/PatientRecordsView.vue'), meta: { title: '病历记录' } },
@@ -61,6 +60,7 @@ const router = createRouter({
       children: [
         { path: 'dashboard', component: () => import('@/views/doctor/DoctorDashboardView.vue'), meta: { title: '医生工作台' } },
         { path: 'appointments', component: () => import('@/views/doctor/DoctorAppointmentsView.vue'), meta: { title: '接诊列表' } },
+        { path: 'diagnosis/:appointmentId', component: () => import('@/views/doctor/DoctorAppointmentsView.vue'), meta: { title: '诊断开方' } },
         { path: 'records', component: () => import('@/views/doctor/DoctorRecordsView.vue'), meta: { title: '病历记录' } },
         { path: 'medicines', component: () => import('@/views/doctor/DoctorMedicinesView.vue'), meta: { title: '药品目录' } }
       ]
@@ -73,6 +73,7 @@ const router = createRouter({
       children: [
         { path: 'dashboard', component: () => import('@/views/pharmacist/PharmacistDashboardView.vue'), meta: { title: '药师工作台' } },
         { path: 'prescriptions', component: () => import('@/views/pharmacist/PharmacistPrescriptionsView.vue'), meta: { title: '处方审核' } },
+        { path: 'dispensing', component: () => import('@/views/pharmacist/PharmacistPrescriptionsView.vue'), meta: { title: '发药管理' } },
         { path: 'medicines', component: () => import('@/views/pharmacist/PharmacistMedicinesView.vue'), meta: { title: '药品库存' } }
       ]
     },
@@ -96,6 +97,9 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
+const router = createRouter({
+  history: typeof window === 'undefined' ? createMemoryHistory() : createWebHistory(),
+  routes
 })
 
 router.beforeEach((to) => {
