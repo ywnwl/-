@@ -8,14 +8,7 @@ import RegisterPharmacistView from '@/views/public/RegisterPharmacistView.vue'
 import DepartmentsView from '@/views/public/DepartmentsView.vue'
 import DoctorsView from '@/views/public/DoctorsView.vue'
 import NewsView from '@/views/public/NewsView.vue'
-import PlaceholderView from '@/views/public/PlaceholderView.vue'
-
-const protectedRoutes = [
-  { path: '/patient/dashboard', role: 'PATIENT', title: '患者中心' },
-  { path: '/doctor/dashboard', role: 'DOCTOR', title: '医生工作台' },
-  { path: '/pharmacist/dashboard', role: 'PHARMACIST', title: '药师工作台' },
-  { path: '/admin/dashboard', role: 'ADMIN', title: '管理后台' }
-]
+import WorkspaceLayout from '@/layouts/WorkspaceLayout.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -43,22 +36,74 @@ const router = createRouter({
       component: RegisterPharmacistView,
       meta: { title: '药师注册' }
     },
-    ...protectedRoutes.map((route) => ({
-      path: route.path,
-      component: PlaceholderView,
-      meta: { requiresAuth: true, role: route.role, title: route.title }
-    })),
+    {
+      path: '/patient',
+      component: WorkspaceLayout,
+      redirect: '/patient/dashboard',
+      meta: { requiresAuth: true, role: 'PATIENT' },
+      children: [
+        { path: 'dashboard', component: () => import('@/views/patient/PatientDashboardView.vue'), meta: { title: '患者中心' } },
+        { path: 'booking', component: () => import('@/views/patient/PatientBookingView.vue'), meta: { title: '预约挂号' } },
+        { path: 'appointments', component: () => import('@/views/patient/PatientAppointmentsView.vue'), meta: { title: '我的预约' } },
+        { path: 'orders', component: () => import('@/views/patient/PatientOrdersView.vue'), meta: { title: '缴费订单' } },
+        { path: 'records', component: () => import('@/views/patient/PatientRecordsView.vue'), meta: { title: '病历记录' } },
+        { path: 'prescriptions', component: () => import('@/views/patient/PatientPrescriptionsView.vue'), meta: { title: '我的处方' } },
+        { path: 'profile', component: () => import('@/views/patient/PatientProfileView.vue'), meta: { title: '个人信息' } }
+      ]
+    },
+    {
+      path: '/doctor',
+      component: WorkspaceLayout,
+      redirect: '/doctor/dashboard',
+      meta: { requiresAuth: true, role: 'DOCTOR' },
+      children: [
+        { path: 'dashboard', component: () => import('@/views/doctor/DoctorDashboardView.vue'), meta: { title: '医生工作台' } },
+        { path: 'appointments', component: () => import('@/views/doctor/DoctorAppointmentsView.vue'), meta: { title: '接诊列表' } },
+        { path: 'records', component: () => import('@/views/doctor/DoctorRecordsView.vue'), meta: { title: '病历记录' } },
+        { path: 'medicines', component: () => import('@/views/doctor/DoctorMedicinesView.vue'), meta: { title: '药品目录' } }
+      ]
+    },
+    {
+      path: '/pharmacist',
+      component: WorkspaceLayout,
+      redirect: '/pharmacist/dashboard',
+      meta: { requiresAuth: true, role: 'PHARMACIST' },
+      children: [
+        { path: 'dashboard', component: () => import('@/views/pharmacist/PharmacistDashboardView.vue'), meta: { title: '药师工作台' } },
+        { path: 'prescriptions', component: () => import('@/views/pharmacist/PharmacistPrescriptionsView.vue'), meta: { title: '处方审核' } },
+        { path: 'medicines', component: () => import('@/views/pharmacist/PharmacistMedicinesView.vue'), meta: { title: '药品库存' } }
+      ]
+    },
+    {
+      path: '/admin',
+      component: WorkspaceLayout,
+      redirect: '/admin/dashboard',
+      meta: { requiresAuth: true, role: 'ADMIN' },
+      children: [
+        { path: 'dashboard', component: () => import('@/views/admin/AdminDashboardView.vue'), meta: { title: '管理后台' } },
+        { path: 'users', component: () => import('@/views/admin/AdminUsersView.vue'), meta: { title: '用户审批' } },
+        { path: 'departments', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '科室管理', resource: 'departments' } },
+        { path: 'doctors', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '医生管理', resource: 'doctors' } },
+        { path: 'pharmacists', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '药师管理', resource: 'pharmacists' } },
+        { path: 'patients', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '患者管理', resource: 'patients' } },
+        { path: 'schedules', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '排班管理', resource: 'schedules' } },
+        { path: 'medicines', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '药品管理', resource: 'medicines' } },
+        { path: 'news', component: () => import('@/views/admin/AdminResourceView.vue'), meta: { title: '新闻公告', resource: 'news' } },
+        { path: 'statistics', component: () => import('@/views/admin/AdminStatisticsView.vue'), meta: { title: '订单统计' } }
+      ]
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
-  if (!to.meta.requiresAuth) return true
+  const matchedMeta = to.matched.find((record) => record.meta.requiresAuth)?.meta
+  if (!matchedMeta) return true
   if (!auth.token || !auth.user) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
-  if (to.meta.role && auth.role !== to.meta.role) {
+  if (matchedMeta.role && auth.role !== matchedMeta.role) {
     return targetPathForRole(auth.role)
   }
   return true
