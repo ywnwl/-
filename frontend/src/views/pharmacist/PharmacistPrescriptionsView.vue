@@ -28,6 +28,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <el-empty v-if="prescriptions.length === 0" description="暂无处方记录" />
     </section>
   </div>
 </template>
@@ -39,10 +40,10 @@ import { pharmacistApi } from '@/api/pharmacist'
 import { loadData } from '@/api/utils'
 
 const status = ref('')
-const prescriptions = ref([{ id: 1, totalAmount: 86, status: 'PAID' }])
+const prescriptions = ref([])
 
 async function refresh() {
-  prescriptions.value = await loadData(() => pharmacistApi.prescriptions(status.value || undefined), prescriptions.value)
+  prescriptions.value = await loadData(() => pharmacistApi.prescriptions(status.value || undefined), [])
 }
 
 async function action(request, successText) {

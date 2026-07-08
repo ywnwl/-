@@ -17,6 +17,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <el-empty v-if="appointments.length === 0" description="暂无预约记录" />
     </section>
   </div>
 </template>
@@ -27,10 +28,10 @@ import { ElMessage } from 'element-plus'
 import { patientApi } from '@/api/patient'
 import { loadData } from '@/api/utils'
 
-const appointments = ref([{ id: 1, appointmentNo: 'APT20260708001', doctorName: '李明', status: 'BOOKED' }])
+const appointments = ref([])
 
 async function refresh() {
-  appointments.value = await loadData(patientApi.appointments, appointments.value)
+  appointments.value = await loadData(patientApi.appointments, [])
 }
 
 async function cancel(id) {

@@ -23,15 +23,14 @@ import MetricCards from '@/components/MetricCards.vue'
 import { patientApi } from '@/api/patient'
 import { loadData } from '@/api/utils'
 
-const fallback = [{ id: 1, appointmentNo: 'APT20260708001', doctorName: '李明', status: 'PAID' }]
-const appointments = ref(fallback)
+const appointments = ref([])
 const metrics = computed(() => [
   { label: '预约记录', value: appointments.value.length, hint: '含待支付与已完成' },
-  { label: '待支付', value: appointments.value.filter((item) => item.status === 'BOOKED').length, hint: '需要完成模拟缴费' },
+  { label: '待支付', value: appointments.value.filter((item) => item.status === 'PENDING_PAYMENT').length, hint: '需要完成缴费' },
   { label: '已完成', value: appointments.value.filter((item) => item.status === 'COMPLETED').length, hint: '可查看病历处方' }
 ])
 
 onMounted(async () => {
-  appointments.value = await loadData(patientApi.appointments, fallback)
+  appointments.value = await loadData(patientApi.appointments, [])
 })
 </script>

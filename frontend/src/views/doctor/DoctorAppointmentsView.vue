@@ -16,6 +16,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <el-empty v-if="appointments.length === 0" description="暂无接诊记录" />
     </section>
 
     <el-dialog v-model="diagnoseVisible" title="填写诊断" width="560px">
@@ -66,8 +67,8 @@ import { ElMessage } from 'element-plus'
 import { doctorApi } from '@/api/doctor'
 import { loadData } from '@/api/utils'
 
-const appointments = ref([{ id: 1, appointmentNo: 'APT20260708001', patientName: '张三', symptomDesc: '胸闷', status: 'PAID' }])
-const medicines = ref([{ id: 1, name: '阿司匹林肠溶片' }])
+const appointments = ref([])
+const medicines = ref([])
 const currentAppointment = ref(null)
 const diagnoseVisible = ref(false)
 const prescriptionVisible = ref(false)
@@ -116,12 +117,12 @@ async function submitPrescription() {
 }
 
 async function refresh() {
-  appointments.value = await loadData(doctorApi.appointments, appointments.value)
+  appointments.value = await loadData(doctorApi.appointments, [])
 }
 
 onMounted(async () => {
   await refresh()
-  medicines.value = await loadData(doctorApi.medicines, medicines.value)
+  medicines.value = await loadData(doctorApi.medicines, [])
   prescription.items[0].medicineId = medicines.value[0]?.id || 1
 })
 </script>

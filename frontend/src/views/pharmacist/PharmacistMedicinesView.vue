@@ -10,6 +10,7 @@
         <el-table-column prop="stock" label="库存" width="110" />
         <el-table-column prop="status" label="状态" width="120" />
       </el-table>
+      <el-empty v-if="medicines.length === 0" description="暂无药品记录" />
     </section>
   </div>
 </template>
@@ -19,8 +20,8 @@ import { onMounted, ref } from 'vue'
 import { pharmacistApi } from '@/api/pharmacist'
 import { loadData } from '@/api/utils'
 
-const medicines = ref([{ id: 1, name: '阿司匹林肠溶片', specification: '100mg*30片', unit: '盒', price: 18, stock: 200, status: 'ACTIVE' }])
+const medicines = ref([])
 onMounted(async () => {
-  medicines.value = await loadData(pharmacistApi.medicines, medicines.value)
+  medicines.value = await loadData(pharmacistApi.medicines, [])
 })
 </script>

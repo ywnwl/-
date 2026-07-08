@@ -11,6 +11,7 @@
         <el-table-column prop="totalAmount" label="金额" width="120" />
         <el-table-column prop="status" label="状态" min-width="150" />
       </el-table>
+      <el-empty v-if="prescriptions.length === 0" description="暂无待处理处方" />
     </section>
   </div>
 </template>
@@ -21,8 +22,8 @@ import MetricCards from '@/components/MetricCards.vue'
 import { pharmacistApi } from '@/api/pharmacist'
 import { loadData } from '@/api/utils'
 
-const dashboard = ref({ pendingReview: 1, paid: 1, dispensed: 0 })
-const prescriptions = ref([{ id: 1, totalAmount: 86, status: 'PAID' }])
+const dashboard = ref({ pendingReview: 0, paid: 0, dispensed: 0 })
+const prescriptions = ref([])
 const metrics = computed(() => [
   { label: '待审核', value: dashboard.value.pendingReview ?? 0, hint: '已缴费处方' },
   { label: '待发药', value: dashboard.value.paid ?? 0, hint: '审核后可发药' },
@@ -31,6 +32,6 @@ const metrics = computed(() => [
 
 onMounted(async () => {
   dashboard.value = await loadData(pharmacistApi.dashboard, dashboard.value)
-  prescriptions.value = await loadData(() => pharmacistApi.prescriptions(), prescriptions.value)
+  prescriptions.value = await loadData(() => pharmacistApi.prescriptions(), [])
 })
 </script>

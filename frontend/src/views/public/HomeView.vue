@@ -157,30 +157,16 @@ import heroImage from '@/assets/hospital-hero.png'
 import { getBanners, getDepartments, getDoctors, getNews, getNotices } from '@/api/home'
 
 const router = useRouter()
-const fallbackDepartments = [
-  { id: 1, name: '心血管内科', location: '门诊楼二层' },
-  { id: 2, name: '呼吸与危重症医学科', location: '门诊楼三层' },
-  { id: 3, name: '消化内科', location: '门诊楼二层' },
-  { id: 4, name: '骨科', location: '门诊楼四层' },
-  { id: 5, name: '儿科', location: '门诊楼一层' },
-  { id: 6, name: '药学门诊', location: '药房服务区' }
-]
-const fallbackDoctors = [
-  { id: 1, user: { realName: '李明' }, title: '主任医师', department: { name: '心血管内科' } },
-  { id: 2, user: { realName: '周宁' }, title: '副主任医师', department: { name: '呼吸与危重症医学科' } },
-  { id: 3, user: { realName: '王璐' }, title: '主治医师', department: { name: '消化内科' } }
-]
-
 const banners = ref([])
 const news = ref([])
 const notices = ref([])
-const departments = ref(fallbackDepartments)
-const doctors = ref(fallbackDoctors)
+const departments = ref([])
+const doctors = ref([])
 const services = [
   { title: '预约挂号', desc: '选择科室与医生', path: '/login?role=PATIENT', icon: Calendar },
   { title: '报告记录', desc: '查看就诊信息', path: '/login?role=PATIENT', icon: Document },
   { title: '药房服务', desc: '审方与发药', path: '/login?role=PHARMACIST', icon: FirstAidKit },
-  { title: '缴费订单', desc: '模拟支付流程', path: '/login?role=PATIENT', icon: Tickets }
+  { title: '缴费订单', desc: '查看待缴费用', path: '/login?role=PATIENT', icon: Tickets }
 ]
 
 function handleIdentity(role) {
@@ -204,7 +190,7 @@ onMounted(async () => {
   banners.value = await getBanners()
   news.value = await getNews()
   notices.value = await getNotices()
-  departments.value = await getDepartments(fallbackDepartments)
-  doctors.value = await getDoctors(fallbackDoctors)
+  departments.value = await getDepartments([])
+  doctors.value = await getDoctors([])
 })
 </script>

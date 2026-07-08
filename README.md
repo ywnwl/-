@@ -1,6 +1,6 @@
 # 医院信息管理系统
 
-Vue 3 + Spring Boot + MySQL 的医院信息管理演示系统，包含医院门户首页、患者、医生、药师和管理员四类入口。
+Vue 3 + Spring Boot + MySQL 的医院信息管理系统，包含医院门户首页、患者、医生、药师和管理员四类入口。
 
 ## 环境要求
 
@@ -30,7 +30,7 @@ CREATE DATABASE hospital_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 
 后端默认地址：`http://localhost:8080`
 
-首次启动时会自动写入演示数据；也可以手动执行 `docs/sql/schema.sql` 和 `docs/sql/seed.sql`。
+首次启动时会自动写入初始数据；也可以手动执行 `docs/sql/schema.sql` 和 `docs/sql/seed.sql`。
 
 ## 启动前端
 
@@ -42,7 +42,7 @@ npm run dev
 
 前端默认地址：`http://localhost:5173`
 
-## 演示账号
+## 初始账号
 
 | 身份 | 账号 | 密码 |
 | --- | --- | --- |
@@ -51,11 +51,11 @@ npm run dev
 | 医生 | `doctor` | `doctor123` |
 | 药师 | `pharmacist` | `pharmacist123` |
 
-## 核心演示流程
+## 核心业务流程
 
-1. 患者注册或使用演示患者登录。
+1. 患者注册或使用初始患者账号登录。
 2. 患者选择科室、医生和排班，提交预约挂号。
-3. 患者在订单页面完成模拟支付。
+3. 患者在订单页面完成缴费。
 4. 医生登录后查看接诊列表，填写诊断并开具处方。
 5. 患者支付处方订单。
 6. 药师登录后审核处方并发药，系统扣减药品库存。

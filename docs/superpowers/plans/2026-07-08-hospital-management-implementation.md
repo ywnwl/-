@@ -1,4 +1,4 @@
-# Hospital Management System Implementation Plan
+﻿# Hospital Management System Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- Project type: course/graduation design demonstration version, not a production hospital system.
+- Project type: course/graduation design project version, not a production hospital system.
 - Repository structure: `backend/` for Spring Boot, `frontend/` for Vue, `docs/sql/` for database scripts and seed data.
 - Roles: `ADMIN`, `DOCTOR`, `PHARMACIST`, `PATIENT`.
 - Registration rules: patients self-register and become active immediately; doctors and pharmacists self-register with `PENDING` status; administrators are created by an existing administrator.
@@ -34,7 +34,7 @@ Create or modify these areas:
 - `frontend/package.json`: Vue/Vite scripts and dependencies.
 - `frontend/src/`: Vue routes, stores, API clients, layouts, pages, and styles.
 - `docs/sql/schema.sql`: MySQL table DDL matching JPA entities.
-- `docs/sql/seed.sql`: demonstration data.
+- `docs/sql/seed.sql`: initial data.
 
 Backend package layout:
 
@@ -383,7 +383,7 @@ git commit -m "feat: add backend domain model"
 - `AuthService.registerPatient(RegisterPatientRequest request): Long`
 - `AuthService.registerDoctor(RegisterStaffRequest request): Long`
 - `AuthService.registerPharmacist(RegisterStaffRequest request): Long`
-- Token format for MVP: `userId:ROLE:username`; it is intentionally simple for the graduation demo.
+- Token format for MVP: `userId:ROLE:username`; it is intentionally simple for the graduation project.
 
 - [ ] **Step 1: Write auth service test**
 
@@ -469,7 +469,7 @@ git commit -m "feat: add auth and registration APIs"
 **Interfaces:**
 - `AdminUserService.approveUser(Long userId): void`
 - CRUD endpoints under `/api/admin/*`.
-- Seed demo users: admin/admin123, patient/patient123, doctor/doctor123, pharmacist/pharmacist123.
+- Seed initial users: admin/admin123, patient/patient123, doctor/doctor123, pharmacist/pharmacist123.
 
 - [ ] **Step 1: Write admin approval test**
 
@@ -477,7 +477,7 @@ Test that a pending doctor becomes active after `approveUser`.
 
 - [ ] **Step 2: Implement admin services and controllers**
 
-Each admin controller returns `ApiResponse` and supports list/create/update/delete for its resource. Hard-delete is acceptable for the demo except users should be disabled by setting `status = DISABLED`.
+Each admin controller returns `ApiResponse` and supports list/create/update/delete for its resource. Hard-delete is acceptable for this project except users should be disabled by setting `status = DISABLED`.
 
 - [ ] **Step 3: Add data seeder**
 
@@ -496,7 +496,7 @@ Each admin controller returns `ApiResponse` and supports list/create/update/dele
 
 `docs/sql/schema.sql` mirrors the JPA tables.
 
-`docs/sql/seed.sql` inserts the same demonstration records as `DataSeeder` for users who prefer direct MySQL initialization.
+`docs/sql/seed.sql` inserts the same initial records as `DataSeeder` for users who prefer direct MySQL initialization.
 
 - [ ] **Step 5: Run tests**
 
@@ -535,7 +535,7 @@ git commit -m "feat: add admin data management"
 
 - [ ] **Step 1: Write full workflow test**
 
-The test creates demo data, then verifies:
+The test creates workflow data, then verifies:
 
 1. patient books a schedule and `availableQuota` decreases.
 2. registration order is created as `UNPAID`.
@@ -887,8 +887,8 @@ README must document:
 - create database command: `CREATE DATABASE hospital_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
 - backend run: `.\mvnw.cmd -f backend\pom.xml spring-boot:run`
 - frontend install/build/dev: `npm install`, `npm run dev`
-- demo accounts
-- core demo flow
+- initial accounts
+- core business flow
 
 - [ ] **Step 3: Run backend tests**
 
@@ -961,3 +961,5 @@ Type consistency:
 - Role and status enum names match the design spec.
 - Service method names in Tasks 3 and 5 are the names later frontend tasks should target through controllers.
 - Route paths match the confirmed design document.
+
+

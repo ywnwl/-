@@ -21,7 +21,7 @@
           </el-form-item>
           <el-form-item label="排班">
             <el-select v-model="form.scheduleId" class="full-width">
-              <el-option v-for="schedule in schedules" :key="schedule.id" :label="`${schedule.workDate || date} ${schedule.period || '上午'} 剩余 ${schedule.availableQuota ?? '-'}`" :value="schedule.id" />
+              <el-option v-for="schedule in schedules" :key="schedule.id" :label="`${schedule.workDate || date} ${schedule.timeSlot || '上午'} 剩余 ${schedule.availableQuota ?? '-'}`" :value="schedule.id" />
             </el-select>
           </el-form-item>
         </div>
@@ -40,30 +40,35 @@ import { onMounted, reactive, ref } from 'vue'
 import { patientApi } from '@/api/patient'
 import { loadData } from '@/api/utils'
 
-const departments = ref([{ id: 1, name: '心血管内科' }])
-const doctors = ref([{ id: 1, user: { realName: '李明' }, title: '主任医师' }])
-const schedules = ref([{ id: 1, workDate: '2026-07-09', period: '上午', availableQuota: 12 }])
-const selectedDepartment = ref(1)
-const selectedDoctor = ref(1)
-const date = ref('2026-07-09')
+const departments = ref([])
+const doctors = ref([])
+const schedules = ref([])
+const selectedDepartment = ref(null)
+const selectedDoctor = ref(null)
+const date = ref(new Date().toISOString().slice(0, 10))
 const loading = ref(false)
 const success = ref(false)
 const message = ref('')
-const form = reactive({ scheduleId: 1, symptomDesc: '' })
+const form = reactive({ scheduleId: null, symptomDesc: '' })
 
 async function loadDoctors() {
-  doctors.value = await loadData(() => patientApi.doctors(selectedDepartment.value), doctors.value)
+  doctors.value = await loadData(() => patientApi.doctors(selectedDepartment.value), [])
   selectedDoctor.value = doctors.value[0]?.id
   await loadSchedules()
 }
 
 async function loadSchedules() {
   if (!selectedDoctor.value || !date.value) return
-  schedules.value = await loadData(() => patientApi.schedules(selectedDoctor.value, date.value), schedules.value)
+  schedules.value = await loadData(() => patientApi.schedules(selectedDoctor.value, date.value), [])
   form.scheduleId = schedules.value[0]?.id
 }
 
 async function book() {
+  if (!form.scheduleId) {
+    success.value = false
+    message.value = '请选择可预约排班'
+    return
+  }
   loading.value = true
   message.value = ''
   try {
@@ -79,7 +84,7 @@ async function book() {
 }
 
 onMounted(async () => {
-  departments.value = await loadData(patientApi.departments, departments.value)
+  departments.value = await loadData(patientApi.departments, [])
   selectedDepartment.value = departments.value[0]?.id
   await loadDoctors()
 })

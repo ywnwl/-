@@ -63,7 +63,7 @@ public class DataSeeder implements CommandLineRunner {
         departmentRepository.save(department("儿科", "门诊楼一层"));
 
         User admin = userRepository.save(user("admin", "admin123", "系统管理员", "13800000000", Role.ADMIN, UserStatus.ACTIVE));
-        User patientUser = userRepository.save(user("patient", "patient123", "演示病人", "13800000001", Role.PATIENT, UserStatus.ACTIVE));
+        User patientUser = userRepository.save(user("patient", "patient123", "初始病人", "13800000001", Role.PATIENT, UserStatus.ACTIVE));
         User doctorUser = userRepository.save(user("doctor", "doctor123", "张医生", "13800000002", Role.DOCTOR, UserStatus.ACTIVE));
         User pharmacistUser = userRepository.save(user("pharmacist", "pharmacist123", "李药师", "13800000003", Role.PHARMACIST, UserStatus.ACTIVE));
 
@@ -101,7 +101,7 @@ public class DataSeeder implements CommandLineRunner {
         medicineRepository.save(medicine("维生素C片", "100mg*100片", "瓶", BigDecimal.valueOf(9.90), 260));
 
         newsRepository.save(news("智慧门诊服务流程升级", "预约、诊断、处方、发药全流程联动，提升门诊服务效率。", NewsType.NEWS));
-        newsRepository.save(news("门诊预约缴费提醒", "预约成功后请在订单页面完成模拟缴费，缴费后号源正式生效。", NewsType.NOTICE));
+        newsRepository.save(news("门诊预约缴费提醒", "预约成功后请在订单页面完成缴费，缴费后号源正式生效。", NewsType.NOTICE));
         newsRepository.save(news("智慧医院门户上线", "医院门户支持新闻公告、在线挂号、医生工作台、药师审方和后台管理。", NewsType.BANNER));
 
     }

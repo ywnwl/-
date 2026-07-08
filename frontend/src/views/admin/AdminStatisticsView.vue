@@ -19,11 +19,11 @@ import MetricCards from '@/components/MetricCards.vue'
 import { adminApi } from '@/api/admin'
 import { loadData } from '@/api/utils'
 
-const stats = ref({ registrationOrders: 1, prescriptionOrders: 1, paidOrders: 1, unpaidOrders: 1 })
+const stats = ref({ registrationOrders: 0, prescriptionOrders: 0, paidOrders: 0, unpaidOrders: 0 })
 const metrics = computed(() => [
   { label: '挂号订单', value: stats.value.registrationOrders || 0, hint: '门诊预约缴费' },
   { label: '处方订单', value: stats.value.prescriptionOrders || 0, hint: '药品缴费' },
-  { label: '已支付', value: stats.value.paidOrders || 0, hint: '模拟支付完成' },
+  { label: '已支付', value: stats.value.paidOrders || 0, hint: '缴费完成' },
   { label: '未支付', value: stats.value.unpaidOrders || 0, hint: '待处理订单' }
 ])
 

@@ -17,6 +17,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <el-empty v-if="users.length === 0" description="暂无用户记录" />
     </section>
 
     <el-dialog v-model="dialogVisible" title="新增用户" width="520px">
@@ -57,16 +58,12 @@ import { ElMessage } from 'element-plus'
 import { adminApi } from '@/api/admin'
 import { loadData } from '@/api/utils'
 
-const fallback = [
-  { id: 1, username: 'admin', realName: '系统管理员', role: 'ADMIN', status: 'ACTIVE' },
-  { id: 2, username: 'newdoctor', realName: '待审核医生', role: 'DOCTOR', status: 'PENDING' }
-]
-const users = ref(fallback)
+const users = ref([])
 const dialogVisible = ref(false)
 const form = reactive({ username: '', password: '123456', realName: '', phone: '', role: 'ADMIN', status: 'ACTIVE' })
 
 async function refresh() {
-  users.value = await loadData(adminApi.users.list, fallback)
+  users.value = await loadData(adminApi.users.list, [])
 }
 
 async function run(request, text) {

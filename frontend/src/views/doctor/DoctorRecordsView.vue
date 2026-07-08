@@ -10,6 +10,7 @@
         <el-table-column prop="diagnosis" label="诊断" min-width="180" />
         <el-table-column prop="advice" label="医嘱" min-width="220" />
       </el-table>
+      <el-empty v-if="records.length === 0" description="暂无病历记录" />
     </section>
   </div>
 </template>
@@ -19,8 +20,8 @@ import { onMounted, ref } from 'vue'
 import { doctorApi } from '@/api/doctor'
 import { loadData } from '@/api/utils'
 
-const records = ref([{ id: 1, chiefComplaint: '胸闷', diagnosis: '冠心病待排', advice: '完善检查' }])
+const records = ref([])
 onMounted(async () => {
-  records.value = await loadData(doctorApi.records, records.value)
+  records.value = await loadData(doctorApi.records, [])
 })
 </script>

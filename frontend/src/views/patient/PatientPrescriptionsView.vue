@@ -10,6 +10,7 @@
         <el-table-column prop="totalAmount" label="金额" width="120" />
         <el-table-column prop="status" label="状态" min-width="150" />
       </el-table>
+      <el-empty v-if="prescriptions.length === 0" description="暂无处方记录" />
     </section>
   </div>
 </template>
@@ -19,8 +20,8 @@ import { onMounted, ref } from 'vue'
 import { patientApi } from '@/api/patient'
 import { loadData } from '@/api/utils'
 
-const prescriptions = ref([{ id: 1, totalAmount: 86, status: 'PENDING_PAYMENT' }])
+const prescriptions = ref([])
 onMounted(async () => {
-  prescriptions.value = await loadData(patientApi.prescriptions, prescriptions.value)
+  prescriptions.value = await loadData(patientApi.prescriptions, [])
 })
 </script>

@@ -1,6 +1,6 @@
 INSERT INTO users (username,password,real_name,phone,role,status,created_at) VALUES
 ('admin','admin123','系统管理员','13800000000','ADMIN','ACTIVE',NOW()),
-('patient','patient123','演示病人','13800000001','PATIENT','ACTIVE',NOW()),
+('patient','patient123','初始病人','13800000001','PATIENT','ACTIVE',NOW()),
 ('doctor','doctor123','张医生','13800000002','DOCTOR','ACTIVE',NOW()),
 ('pharmacist','pharmacist123','李药师','13800000003','PHARMACIST','ACTIVE',NOW());
 
@@ -28,5 +28,5 @@ INSERT INTO medicines (name,specification,manufacturer,unit,price,stock,status) 
 
 INSERT INTO news (title,content,type,status,published_at,created_at) VALUES
 ('智慧门诊服务流程升级','预约、诊断、发药全流程联动。','NEWS','ACTIVE',NOW(),NOW()),
-('门诊预约缴费提醒','预约需完成模拟缴费后生效。','NOTICE','ACTIVE',NOW(),NOW()),
+('门诊预约缴费提醒','预约成功后请在订单页面完成缴费，缴费后号源正式生效。','NOTICE','ACTIVE',NOW(),NOW()),
 ('京华智慧医院门户上线','大图轮播展示医院形象和智慧服务。','BANNER','ACTIVE',NOW(),NOW());

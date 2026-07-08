@@ -8,7 +8,7 @@
       <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.title" />
       <p class="news-content">{{ item.content }}</p>
     </section>
-    <el-empty v-else description="新闻不存在、已下线或后端未连接" />
+    <el-empty v-else description="新闻不存在或已下线" />
   </main>
 </template>
 

@@ -21,7 +21,7 @@ import MetricCards from '@/components/MetricCards.vue'
 import { adminApi } from '@/api/admin'
 import { loadData } from '@/api/utils'
 
-const dashboard = ref({ users: 4, doctors: 1, patients: 1, pharmacists: 1, appointments: 0, medicines: 6 })
+const dashboard = ref({ users: 0, doctors: 0, patients: 0, pharmacists: 0, appointments: 0, medicines: 0 })
 const metrics = computed(() => [
   { label: '用户数', value: dashboard.value.users ?? 0, hint: '含所有身份' },
   { label: '医生数', value: dashboard.value.doctors ?? 0, hint: '可维护排班' },

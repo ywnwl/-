@@ -13,6 +13,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <el-empty v-if="orders.length === 0" description="暂无缴费订单" />
     </section>
   </div>
 </template>
@@ -23,10 +24,10 @@ import { ElMessage } from 'element-plus'
 import { patientApi } from '@/api/patient'
 import { loadData } from '@/api/utils'
 
-const orders = ref([{ id: 1, orderNo: 'ORD20260708001', orderType: 'REGISTRATION', amount: 50, status: 'UNPAID' }])
+const orders = ref([])
 
 async function refresh() {
-  orders.value = await loadData(patientApi.orders, orders.value)
+  orders.value = await loadData(patientApi.orders, [])
 }
 
 async function pay(id) {

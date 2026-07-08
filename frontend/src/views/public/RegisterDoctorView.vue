@@ -31,8 +31,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { registerDoctor } from '@/api/auth'
 import { getDepartments } from '@/api/home'
 
-const fallbackDepartments = [{ id: 1, name: '心血管内科' }, { id: 2, name: '呼吸与危重症医学科' }]
-const departments = ref(fallbackDepartments)
+const departments = ref([])
 const loading = ref(false)
 const success = ref(false)
 const message = ref('')
@@ -41,7 +40,7 @@ const form = reactive({
   password: '',
   realName: '',
   phone: '',
-  departmentId: 1,
+  departmentId: null,
   title: '',
   specialty: '',
   employeeNo: ''
@@ -63,7 +62,7 @@ async function submit() {
 }
 
 onMounted(async () => {
-  departments.value = await getDepartments(fallbackDepartments)
-  form.departmentId = departments.value[0]?.id || 1
+  departments.value = await getDepartments([])
+  form.departmentId = departments.value[0]?.id || null
 })
 </script>
