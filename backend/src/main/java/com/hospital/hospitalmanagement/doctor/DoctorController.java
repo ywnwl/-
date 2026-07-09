@@ -17,7 +17,6 @@ import com.hospital.hospitalmanagement.prescription.Prescription;
 import com.hospital.hospitalmanagement.prescription.PrescriptionRepository;
 import com.hospital.hospitalmanagement.prescription.PrescriptionService;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,9 +45,26 @@ public class DoctorController {
     }
 
     @GetMapping("/dashboard")
-    public ApiResponse<Map<String, Long>> dashboard(@RequestHeader("Authorization") String authorization) {
+    public ApiResponse<DoctorDashboardSummary> dashboard(@RequestHeader("Authorization") String authorization) {
         Doctor doctor = doctorRepository.findByUserId(CurrentUser.userId(authorization)).orElseThrow();
-        return ApiResponse.ok(Map.of("appointments", (long) appointmentRepository.findByDoctorId(doctor.getId()).size()));
+        List<Appointment> appointments = appointmentRepository.findByDoctorId(doctor.getId());
+        List<MedicalRecord> records = medicalRecordRepository.findByDoctorId(doctor.getId());
+        long prescribedAppointments = appointments.stream()
+                .filter(appointment -> medicalRecordRepository.findByAppointmentId(appointment.getId())
+                        .flatMap(record -> prescriptionRepository.findByRecordId(record.getId()))
+                        .isPresent())
+                .count();
+        long prescribableAppointments = appointments.stream()
+                .filter(appointment -> appointmentView(appointment).canPrescribe())
+                .count();
+        return ApiResponse.ok(new DoctorDashboardSummary(
+                appointments.size(),
+                appointments.stream().filter(appointment -> appointment.getStatus() == AppointmentStatus.PAID).count(),
+                appointments.stream().filter(appointment -> appointment.getStatus() == AppointmentStatus.COMPLETED).count(),
+                records.size(),
+                prescribableAppointments,
+                prescribedAppointments
+        ));
     }
 
     @GetMapping("/appointments")

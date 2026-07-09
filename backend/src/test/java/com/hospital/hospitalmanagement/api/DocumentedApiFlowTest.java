@@ -193,7 +193,10 @@ class DocumentedApiFlowTest {
 
         mockMvc.perform(get("/api/doctor/dashboard").header("Authorization", bearer(doctorToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.paidAppointments").value(1))
+                .andExpect(jsonPath("$.data.completedAppointments").value(0))
+                .andExpect(jsonPath("$.data.prescribableAppointments").value(0));
         mockMvc.perform(get("/api/doctor/appointments").header("Authorization", bearer(doctorToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
@@ -221,6 +224,10 @@ class DocumentedApiFlowTest {
                 .andExpect(jsonPath("$.data[0].patient.id").value(data.patient.getId()))
                 .andExpect(jsonPath("$.data[0].medicalRecordId").isNumber())
                 .andExpect(jsonPath("$.data[0].canPrescribe").value(true));
+        mockMvc.perform(get("/api/doctor/dashboard").header("Authorization", bearer(doctorToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.completedAppointments").value(1))
+                .andExpect(jsonPath("$.data.prescribableAppointments").value(1));
 
         String prescriptionBody = perform(post("/api/doctor/appointments/{id}/prescriptions", appointmentId)
                 .header("Authorization", bearer(doctorToken))
@@ -243,6 +250,10 @@ class DocumentedApiFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].prescriptionId").value(prescriptionId))
                 .andExpect(jsonPath("$.data[0].canPrescribe").value(false));
+        mockMvc.perform(get("/api/doctor/dashboard").header("Authorization", bearer(doctorToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.prescribableAppointments").value(0))
+                .andExpect(jsonPath("$.data.prescribedAppointments").value(1));
         mockMvc.perform(post("/api/doctor/appointments/{id}/prescriptions", appointmentId)
                         .header("Authorization", bearer(doctorToken))
                         .contentType(MediaType.APPLICATION_JSON)

@@ -11,7 +11,11 @@
         <el-table-column label="患者" min-width="120">
           <template #default="{ row }">{{ row.patient?.user?.realName || row.patientName || '-' }}</template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="120" />
+        <el-table-column label="状态" width="120">
+          <template #default="{ row }">
+            <el-tag :type="appointmentStatusMeta(row.status).type">{{ appointmentStatusMeta(row.status).label }}</el-tag>
+          </template>
+        </el-table-column>
       </el-table>
       <el-empty v-if="appointments.length === 0" description="暂无接诊记录" />
     </section>
@@ -23,13 +27,22 @@ import { computed, onMounted, ref } from 'vue'
 import MetricCards from '@/components/MetricCards.vue'
 import { doctorApi } from '@/api/doctor'
 import { loadData } from '@/api/utils'
+import { appointmentStatusMeta } from '@/utils/status'
 
 const appointments = ref([])
-const dashboard = ref({ todayAppointments: 0, pendingDiagnosis: 0, records: 0 })
+const dashboard = ref({
+  appointments: 0,
+  paidAppointments: 0,
+  completedAppointments: 0,
+  records: 0,
+  prescribableAppointments: 0,
+  prescribedAppointments: 0
+})
 const metrics = computed(() => [
-  { label: '今日预约', value: dashboard.value.todayAppointments ?? appointments.value.length, hint: '已支付可接诊' },
-  { label: '待诊断', value: dashboard.value.pendingDiagnosis ?? 0, hint: '需填写病历' },
-  { label: '病历数', value: dashboard.value.records ?? 0, hint: '历史诊疗记录' }
+  { label: '待接诊', value: dashboard.value.paidAppointments ?? 0, hint: '已缴挂号费' },
+  { label: '已诊断', value: dashboard.value.completedAppointments ?? 0, hint: '可查看或修改医嘱' },
+  { label: '可开方', value: dashboard.value.prescribableAppointments ?? 0, hint: '已诊断且未开方' },
+  { label: '已开方', value: dashboard.value.prescribedAppointments ?? 0, hint: '不能重复开方' }
 ])
 
 onMounted(async () => {

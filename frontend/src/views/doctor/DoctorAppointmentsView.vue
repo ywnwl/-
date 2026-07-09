@@ -1,8 +1,19 @@
 <template>
   <div class="workspace-page">
     <section class="workspace-panel">
-      <div class="panel-head"><h2>接诊列表</h2></div>
-      <el-table :data="appointments" stripe>
+      <div class="panel-head">
+        <h2>接诊列表</h2>
+        <div class="filters">
+          <el-select v-model="statusFilter" clearable placeholder="状态筛选" class="filter-select">
+            <el-option label="待缴费" value="PENDING_PAYMENT" />
+            <el-option label="待接诊" value="PAID" />
+            <el-option label="已完成" value="COMPLETED" />
+            <el-option label="已取消" value="CANCELLED" />
+          </el-select>
+          <el-input v-model="keyword" clearable placeholder="搜索预约号、患者ID、就诊卡号或姓名" class="filter-input" />
+        </div>
+      </div>
+      <el-table :data="filteredAppointments" stripe>
         <el-table-column prop="appointmentNo" label="预约号" min-width="150" />
         <el-table-column label="患者" min-width="120">
           <template #default="{ row }">{{ row.patient?.user?.realName || row.patientName || '-' }}</template>
@@ -14,7 +25,11 @@
           <template #default="{ row }">{{ row.patient?.medicalCardNo || '-' }}</template>
         </el-table-column>
         <el-table-column prop="symptomDesc" label="症状描述" min-width="180" />
-        <el-table-column prop="status" label="状态" width="120" />
+        <el-table-column label="状态" width="120">
+          <template #default="{ row }">
+            <el-tag :type="appointmentStatusMeta(row.status).type">{{ appointmentStatusMeta(row.status).label }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="处方" width="120">
           <template #default="{ row }">{{ row.prescriptionId ? `已开方 #${row.prescriptionId}` : '未开方' }}</template>
         </el-table-column>
@@ -25,7 +40,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="appointments.length === 0" description="暂无接诊记录" />
+      <el-empty v-if="filteredAppointments.length === 0" description="暂无接诊记录" />
     </section>
 
     <el-dialog v-model="diagnoseVisible" title="填写诊断" width="560px">
@@ -79,20 +94,28 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { doctorApi } from '@/api/doctor'
 import { loadData } from '@/api/utils'
+import { appointmentStatusMeta } from '@/utils/status'
 
 const appointments = ref([])
 const medicines = ref([])
 const currentAppointment = ref(null)
 const diagnoseVisible = ref(false)
 const prescriptionVisible = ref(false)
+const statusFilter = ref('')
+const keyword = ref('')
 const diagnoseForm = reactive({ chiefComplaint: '', diagnosis: '', advice: '' })
 const prescription = reactive({
   items: [{ medicineId: 1, quantity: 1, usageText: '口服', dosage: '每日一次' }]
 })
+const filteredAppointments = computed(() => appointments.value.filter((item) => {
+  const statusMatched = !statusFilter.value || item.status === statusFilter.value
+  const text = `${item.appointmentNo || ''} ${item.patient?.id || ''} ${item.patient?.medicalCardNo || ''} ${item.patient?.user?.realName || ''}`
+  return statusMatched && text.toLowerCase().includes(keyword.value.trim().toLowerCase())
+}))
 
 function openDiagnose(row) {
   currentAppointment.value = row
@@ -165,3 +188,19 @@ onMounted(async () => {
   prescription.items[0].medicineId = medicines.value[0]?.id || 1
 })
 </script>
+
+<style scoped>
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  width: 180px;
+}
+
+.filter-input {
+  width: min(320px, 100%);
+}
+</style>

@@ -22,4 +22,15 @@ describe('doctor appointment prescription workflow', () => {
     expect(source).toContain('prescriptionId')
     expect(source).toContain('canPrescribe')
   })
+  it('supports filtered reception list and dashboard prescription summary', () => {
+    const source = readFileSync(resolve(currentDir, 'DoctorAppointmentsView.vue'), 'utf8')
+    const dashboardSource = readFileSync(resolve(currentDir, 'DoctorDashboardView.vue'), 'utf8')
+
+    expect(source).toContain('statusFilter')
+    expect(source).toContain('keyword')
+    expect(source).toContain('filteredAppointments')
+    expect(source).toContain('appointmentStatusMeta')
+    expect(dashboardSource).toContain('prescribableAppointments')
+    expect(dashboardSource).toContain('prescribedAppointments')
+  })
 })
