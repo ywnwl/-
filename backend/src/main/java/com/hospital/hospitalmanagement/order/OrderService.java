@@ -37,18 +37,36 @@ public class OrderService {
         if (!order.getPatient().getId().equals(patient.getId())) {
             throw new BusinessException("不能支付他人的订单");
         }
-        order.setStatus(OrderStatus.PAID);
-        order.setPaidAt(LocalDateTime.now());
+        if (order.getStatus() != OrderStatus.UNPAID) {
+            throw new BusinessException("当前订单状态不可支付");
+        }
+
         if (order.getOrderType() == OrderType.REGISTRATION) {
             Appointment appointment = appointmentRepository.findById(order.getRelatedId())
                     .orElseThrow(() -> new BusinessException("预约不存在"));
+            if (appointment.getStatus() != AppointmentStatus.PENDING_PAYMENT) {
+                throw new BusinessException("当前预约状态不可支付");
+            }
+            order.setStatus(OrderStatus.PAID);
+            order.setPaidAt(LocalDateTime.now());
             appointment.setStatus(AppointmentStatus.PAID);
+            return order;
         }
+
         if (order.getOrderType() == OrderType.PRESCRIPTION) {
             Prescription prescription = prescriptionRepository.findById(order.getRelatedId())
                     .orElseThrow(() -> new BusinessException("处方不存在"));
+            if (prescription.getStatus() != PrescriptionStatus.PENDING_PAYMENT) {
+                throw new BusinessException("当前处方状态不可支付");
+            }
+            order.setStatus(OrderStatus.PAID);
+            order.setPaidAt(LocalDateTime.now());
             prescription.setStatus(PrescriptionStatus.PAID);
+            return order;
         }
+
+        order.setStatus(OrderStatus.PAID);
+        order.setPaidAt(LocalDateTime.now());
         return order;
     }
 }

@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hospital.hospitalmanagement.appointment.AppointmentRepository;
+import com.hospital.hospitalmanagement.appointment.AppointmentStatus;
 import com.hospital.hospitalmanagement.department.Department;
 import com.hospital.hospitalmanagement.department.DepartmentRepository;
 import com.hospital.hospitalmanagement.doctor.Doctor;
@@ -17,12 +19,15 @@ import com.hospital.hospitalmanagement.doctor.DoctorRepository;
 import com.hospital.hospitalmanagement.medicine.InventoryLogRepository;
 import com.hospital.hospitalmanagement.medicine.Medicine;
 import com.hospital.hospitalmanagement.medicine.MedicineRepository;
+import com.hospital.hospitalmanagement.order.OrderStatus;
 import com.hospital.hospitalmanagement.order.OrderRepository;
 import com.hospital.hospitalmanagement.order.OrderType;
 import com.hospital.hospitalmanagement.patient.Patient;
 import com.hospital.hospitalmanagement.patient.PatientRepository;
 import com.hospital.hospitalmanagement.pharmacist.Pharmacist;
 import com.hospital.hospitalmanagement.pharmacist.PharmacistRepository;
+import com.hospital.hospitalmanagement.prescription.PrescriptionRepository;
+import com.hospital.hospitalmanagement.prescription.PrescriptionStatus;
 import com.hospital.hospitalmanagement.schedule.DoctorSchedule;
 import com.hospital.hospitalmanagement.schedule.DoctorScheduleRepository;
 import com.hospital.hospitalmanagement.schedule.ScheduleStatus;
@@ -56,8 +61,10 @@ class DocumentedApiFlowTest {
     @Autowired private PatientRepository patientRepository;
     @Autowired private PharmacistRepository pharmacistRepository;
     @Autowired private DoctorScheduleRepository scheduleRepository;
+    @Autowired private AppointmentRepository appointmentRepository;
     @Autowired private MedicineRepository medicineRepository;
     @Autowired private OrderRepository orderRepository;
+    @Autowired private PrescriptionRepository prescriptionRepository;
     @Autowired private InventoryLogRepository inventoryLogRepository;
 
     @Test
@@ -352,6 +359,95 @@ class DocumentedApiFlowTest {
 
         assertThat(medicineRepository.findById(data.medicine.getId()).orElseThrow().getStock()).isEqualTo(18);
         assertThat(inventoryLogRepository.findByMedicineId(data.medicine.getId())).hasSize(1);
+    }
+
+    @Test
+    void cancelledAppointmentRegistrationOrderCannotBePaid() throws Exception {
+        WorkflowData data = workflowData();
+        String patientToken = token(data.patientUser);
+
+        String appointmentBody = perform(post("/api/patient/appointments")
+                .header("Authorization", bearer(patientToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of("scheduleId", data.schedule.getId(), "symptomDesc", "cancel then pay"))));
+        Long appointmentId = jsonNode(appointmentBody).at("/data/id").asLong();
+        Long registrationOrderId = orderRepository
+                .findByOrderTypeAndRelatedId(OrderType.REGISTRATION, appointmentId)
+                .orElseThrow()
+                .getId();
+
+        mockMvc.perform(post("/api/patient/appointments/{id}/cancel", appointmentId).header("Authorization", bearer(patientToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        mockMvc.perform(post("/api/patient/orders/{id}/pay", registrationOrderId).header("Authorization", bearer(patientToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+
+        assertThat(orderRepository.findById(registrationOrderId).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(appointmentRepository.findById(appointmentId).orElseThrow().getStatus()).isEqualTo(AppointmentStatus.CANCELLED);
+    }
+
+    @Test
+    void pharmacistCannotRejectApprovedOrDispensedPrescription() throws Exception {
+        WorkflowData data = workflowData();
+        String patientToken = token(data.patientUser);
+        String doctorToken = token(data.doctorUser);
+        String pharmacistToken = token(data.pharmacistUser);
+
+        String appointmentBody = perform(post("/api/patient/appointments")
+                .header("Authorization", bearer(patientToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of("scheduleId", data.schedule.getId(), "symptomDesc", "prescription reject guard"))));
+        Long appointmentId = jsonNode(appointmentBody).at("/data/id").asLong();
+        Long registrationOrderId = orderRepository
+                .findByOrderTypeAndRelatedId(OrderType.REGISTRATION, appointmentId)
+                .orElseThrow()
+                .getId();
+        perform(post("/api/patient/orders/{id}/pay", registrationOrderId).header("Authorization", bearer(patientToken)));
+
+        perform(post("/api/doctor/appointments/{id}/diagnose", appointmentId)
+                .header("Authorization", bearer(doctorToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "chiefComplaint", "fever",
+                        "diagnosis", "infection",
+                        "advice", "rest"
+                ))));
+
+        String prescriptionBody = perform(post("/api/doctor/appointments/{id}/prescriptions", appointmentId)
+                .header("Authorization", bearer(doctorToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "items": [
+                            {
+                              "medicineId": %d,
+                              "quantity": 1,
+                              "usageText": "oral",
+                              "dosage": "daily"
+                            }
+                          ]
+                        }
+                        """.formatted(data.medicine.getId())));
+        Long prescriptionId = jsonNode(prescriptionBody).at("/data/id").asLong();
+        Long prescriptionOrderId = orderRepository
+                .findByOrderTypeAndRelatedId(OrderType.PRESCRIPTION, prescriptionId)
+                .orElseThrow()
+                .getId();
+        perform(post("/api/patient/orders/{id}/pay", prescriptionOrderId).header("Authorization", bearer(patientToken)));
+
+        perform(post("/api/pharmacist/prescriptions/{id}/approve", prescriptionId).header("Authorization", bearer(pharmacistToken)));
+        mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/reject", prescriptionId).header("Authorization", bearer(pharmacistToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+        assertThat(prescriptionRepository.findById(prescriptionId).orElseThrow().getStatus()).isEqualTo(PrescriptionStatus.APPROVED);
+
+        perform(post("/api/pharmacist/prescriptions/{id}/dispense", prescriptionId).header("Authorization", bearer(pharmacistToken)));
+        mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/reject", prescriptionId).header("Authorization", bearer(pharmacistToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+        assertThat(prescriptionRepository.findById(prescriptionId).orElseThrow().getStatus()).isEqualTo(PrescriptionStatus.DISPENSED);
     }
 
     @Test

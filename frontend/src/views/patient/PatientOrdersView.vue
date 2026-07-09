@@ -4,13 +4,13 @@
       <div class="panel-head"><h2>缴费订单</h2></div>
       <el-table :data="orders" stripe>
         <el-table-column prop="orderId" label="订单ID" width="110" />
-        <el-table-column prop="appointmentId" label="预约ID" width="110" />
+        <el-table-column prop="relatedId" label="预约ID" width="110" />
         <el-table-column label="类型" width="130">
           <template #default="{ row }">
             <el-tag :type="orderTypeMeta(row.orderType).type">{{ orderTypeMeta(row.orderType).label }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="payable" label="待支付金额" width="120" />
+        <el-table-column prop="amount" label="待支付金额" width="120" />
         <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="orderStatusMeta(row.status).type">{{ orderStatusMeta(row.status).label }}</el-tag>

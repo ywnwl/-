@@ -51,6 +51,9 @@ public class PharmacistPrescriptionService {
                 .orElseThrow(() -> new BusinessException("药师账号不存在"));
         Prescription prescription = prescriptionRepository.findById(prescriptionId)
                 .orElseThrow(() -> new BusinessException("处方不存在"));
+        if (prescription.getStatus() != PrescriptionStatus.PAID) {
+            throw new BusinessException("当前处方状态不可驳回");
+        }
         prescription.setStatus(PrescriptionStatus.REJECTED);
         prescription.setReviewedBy(pharmacist);
         prescription.setReviewedAt(LocalDateTime.now());

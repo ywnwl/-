@@ -10,7 +10,6 @@ import com.hospital.hospitalmanagement.patient.PatientRepository;
 import com.hospital.hospitalmanagement.schedule.DoctorSchedule;
 import com.hospital.hospitalmanagement.schedule.DoctorScheduleRepository;
 import com.hospital.hospitalmanagement.schedule.ScheduleStatus;
-import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,6 +74,11 @@ public class AppointmentService {
             throw new BusinessException("已完成诊断的预约不能取消");
         }
         appointment.setStatus(AppointmentStatus.CANCELLED);
+
+        orderRepository.findByOrderTypeAndRelatedId(OrderType.REGISTRATION, appointmentId)
+                .filter(order -> order.getStatus() == OrderStatus.UNPAID)
+                .ifPresent(order -> order.setStatus(OrderStatus.CANCELLED));
+
         DoctorSchedule schedule = appointment.getSchedule();
         schedule.setAvailableQuota(schedule.getAvailableQuota() + 1);
     }
