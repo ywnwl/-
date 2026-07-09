@@ -24,7 +24,7 @@ vi.mock('./client', () => ({
 }))
 
 const { currentUser, login, logout, registerDoctor, registerPatient, registerPharmacist } = await import('./auth')
-const { getBanners, getDepartments, getDoctors, getNews, getNewsDetail, getNotices } = await import('./home')
+const { getBanners, getDepartments, getDoctors, getNews, getNewsDetail, getNotices, getServices } = await import('./home')
 const { patientApi } = await import('./patient')
 const { doctorApi } = await import('./doctor')
 const { pharmacistApi } = await import('./pharmacist')
@@ -43,6 +43,7 @@ describe('frontend API contract', () => {
     await getBanners()
     await getNews()
     await getNotices()
+    await getServices()
     await getNewsDetail(9)
     await getDepartments()
     await getDoctors()
@@ -57,6 +58,7 @@ describe('frontend API contract', () => {
       'GET /home/banners',
       'GET /home/news',
       'GET /home/notices',
+      'GET /home/services',
       'GET /home/news/9',
       'GET /home/departments',
       'GET /home/doctors'

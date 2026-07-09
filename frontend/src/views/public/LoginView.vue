@@ -28,18 +28,18 @@
       </el-form>
       <div class="auth-register-links">
         <span>没有账号？</span>
-        <router-link to="/register/patient">患者注册</router-link>
-        <router-link to="/register/doctor">医生注册</router-link>
-        <router-link to="/register/pharmacist">药师注册</router-link>
+        <router-link v-if="registerPath" class="register-link-button" :to="registerPath">注册账号</router-link>
+        <span v-else>管理员账号请联系系统管理员开通</span>
       </div>
     </el-card>
   </main>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore, targetPathForRole } from '@/stores/auth'
+import { registerPathForRole } from './register-target'
 
 const route = useRoute()
 const router = useRouter()
@@ -51,6 +51,7 @@ const form = reactive({
   password: 'patient123',
   role: 'PATIENT'
 })
+const registerPath = computed(() => registerPathForRole(form.role))
 
 async function handleLogin() {
   error.value = ''

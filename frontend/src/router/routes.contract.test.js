@@ -20,6 +20,7 @@ describe('documented routes', () => {
     const documentedPaths = [
       '/',
       '/login',
+      '/register',
       '/register/patient',
       '/register/doctor',
       '/register/pharmacist',

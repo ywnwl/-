@@ -118,6 +118,7 @@ class DocumentedApiFlowTest {
                 "/api/home/banners",
                 "/api/home/news",
                 "/api/home/notices",
+                "/api/home/services",
                 "/api/home/departments",
                 "/api/home/doctors"
         }) {
@@ -125,6 +126,15 @@ class DocumentedApiFlowTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true));
         }
+
+        mockMvc.perform(get("/api/home/services"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].title").value("预约挂号"))
+                .andExpect(jsonPath("$.data[0].path").value("/login?role=PATIENT"))
+                .andExpect(jsonPath("$.data[0].icon").value("Calendar"));
+
+        String newsBody = perform(get("/api/home/news"));
+        assertThat(jsonNode(newsBody).at("/data/0/content").asText()).hasSizeGreaterThan(80);
     }
 
     @Test

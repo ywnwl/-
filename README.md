@@ -35,12 +35,16 @@ CREATE DATABASE hospital_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 ## 启动前端
 
 ```powershell
-cd frontend
-npm install
 npm run dev
 ```
 
 前端默认地址：`http://localhost:5173`
+
+首次启动前端前，先在项目主目录执行一次：
+
+```powershell
+npm run frontend:install
+```
 
 ## 初始账号
 
@@ -81,7 +85,6 @@ SELECT username, password, real_name, role, status FROM users ORDER BY role, use
 
 ```powershell
 .\mvnw.cmd -f backend\pom.xml test
-cd frontend
-npm test
-npm run build
+npm run frontend:test
+npm run frontend:build
 ```

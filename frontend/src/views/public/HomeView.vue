@@ -31,9 +31,6 @@
             <el-dropdown-item command="DOCTOR">医生登录</el-dropdown-item>
             <el-dropdown-item command="PHARMACIST">药师登录</el-dropdown-item>
             <el-dropdown-item command="ADMIN">管理员登录</el-dropdown-item>
-            <el-dropdown-item divided command="REGISTER_PATIENT">患者注册</el-dropdown-item>
-            <el-dropdown-item command="REGISTER_DOCTOR">医生注册</el-dropdown-item>
-            <el-dropdown-item command="REGISTER_PHARMACIST">药师注册</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -50,11 +47,15 @@
                   <h1>{{ banner.title }}</h1>
                   <p>{{ banner.content }}</p>
                   <div class="hero-actions">
-                    <el-button type="primary" :icon="Calendar" @click="$router.push('/login?role=PATIENT')">
-                      在线挂号
+                    <el-button
+                      v-for="(service, index) in heroActions"
+                      :key="service.title"
+                      :type="index === 0 ? 'primary' : undefined"
+                      :icon="serviceIcon(service.icon)"
+                      @click="$router.push(service.path)"
+                    >
+                      {{ service.title }}
                     </el-button>
-                    <el-button :icon="Tickets" @click="$router.push('/register/patient')">新患者注册</el-button>
-                    <el-button :icon="OfficeBuilding" @click="$router.push('/departments')">科室查询</el-button>
                   </div>
                 </div>
               </article>
@@ -97,24 +98,11 @@
         </aside>
       </section>
 
-      <section class="register-strip">
-        <div>
-          <p class="eyebrow">Register</p>
-          <strong>账号注册入口</strong>
-          <span>患者注册后可直接登录；医生和药师注册后需管理员审核。</span>
-        </div>
-        <div class="register-actions">
-          <el-button type="primary" @click="$router.push('/register/patient')">患者注册</el-button>
-          <el-button @click="$router.push('/register/doctor')">医生注册</el-button>
-          <el-button @click="$router.push('/register/pharmacist')">药师注册</el-button>
-        </div>
-      </section>
-
       <section class="quick-band">
         <button v-for="service in services" :key="service.title" class="service-tile" type="button" @click="$router.push(service.path)">
-          <el-icon><component :is="service.icon" /></el-icon>
+          <el-icon><component :is="serviceIcon(service.icon)" /></el-icon>
           <span>{{ service.title }}</span>
-          <small>{{ service.desc }}</small>
+          <small>{{ service.description }}</small>
         </button>
       </section>
 
@@ -150,11 +138,11 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowDown, Calendar, Document, FirstAidKit, OfficeBuilding, Tickets } from '@element-plus/icons-vue'
 import heroImage from '@/assets/hospital-hero.png'
-import { getBanners, getDepartments, getDoctors, getNews, getNotices } from '@/api/home'
+import { getBanners, getDepartments, getDoctors, getNews, getNotices, getServices } from '@/api/home'
 
 const router = useRouter()
 const banners = ref([])
@@ -162,23 +150,21 @@ const news = ref([])
 const notices = ref([])
 const departments = ref([])
 const doctors = ref([])
-const services = [
-  { title: '预约挂号', desc: '选择科室与医生', path: '/login?role=PATIENT', icon: Calendar },
-  { title: '报告记录', desc: '查看就诊信息', path: '/login?role=PATIENT', icon: Document },
-  { title: '药房服务', desc: '审方与发药', path: '/login?role=PHARMACIST', icon: FirstAidKit },
-  { title: '缴费订单', desc: '查看待缴费用', path: '/login?role=PATIENT', icon: Tickets }
-]
+const services = ref([])
+const heroActions = computed(() => services.value.filter((service) => service.featured).slice(0, 2))
+const iconMap = {
+  Calendar,
+  Document,
+  FirstAidKit,
+  OfficeBuilding,
+  Tickets
+}
+
+function serviceIcon(icon) {
+  return iconMap[icon] || Calendar
+}
 
 function handleIdentity(role) {
-  const registerPaths = {
-    REGISTER_PATIENT: '/register/patient',
-    REGISTER_DOCTOR: '/register/doctor',
-    REGISTER_PHARMACIST: '/register/pharmacist'
-  }
-  if (registerPaths[role]) {
-    router.push(registerPaths[role])
-    return
-  }
   router.push({ path: '/login', query: { role } })
 }
 
@@ -190,6 +176,7 @@ onMounted(async () => {
   banners.value = await getBanners()
   news.value = await getNews()
   notices.value = await getNotices()
+  services.value = await getServices()
   departments.value = await getDepartments([])
   doctors.value = await getDoctors([])
 })

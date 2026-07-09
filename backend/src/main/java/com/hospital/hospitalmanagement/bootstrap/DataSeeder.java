@@ -55,6 +55,7 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (userRepository.count() > 0) {
+            ensurePortalContent();
             return;
         }
 
@@ -139,13 +140,89 @@ public class DataSeeder implements CommandLineRunner {
         medicineRepository.save(medicine("炉甘石洗剂", "100ml", "瓶", BigDecimal.valueOf(13.50), 95));
         medicineRepository.save(medicine("云南白药气雾剂", "85g+30g", "盒", BigDecimal.valueOf(45.00), 80));
 
-        newsRepository.save(news("智慧门诊服务流程升级", "预约、诊断、处方、发药全流程联动，提升门诊服务效率。", NewsType.NEWS));
-        newsRepository.save(news("门诊预约缴费提醒", "预约成功后请在订单页面完成缴费，缴费后号源正式生效。", NewsType.NOTICE));
-        newsRepository.save(news("智慧医院门户上线", "医院门户支持新闻公告、在线挂号、医生工作台、药师审方和后台管理。", NewsType.BANNER));
-        newsRepository.save(news("多科室门诊号源开放", "心内科、呼吸科、儿科、消化内科、神经内科等科室已开放未来三日预约号源。", NewsType.NEWS));
-        newsRepository.save(news("药房发药窗口服务时间", "门诊药房工作时间为每日 08:00-17:30，请完成处方缴费后前往窗口取药。", NewsType.NOTICE));
-        newsRepository.save(news("专科门诊服务升级", "系统支持多科室医生排班、患者在线预约、医生诊断开方、药师审方发药。", NewsType.BANNER));
+        ensurePortalContent();
 
+    }
+
+    private void ensurePortalContent() {
+        upsertNews(
+                "智慧门诊服务流程升级",
+                """
+                医院门诊服务已完成线上流程升级，患者可在门户选择科室、医生和排班提交预约，并在订单页面完成挂号缴费。
+                医生端会同步接收已缴费预约，接诊后可填写主诉、诊断和医嘱，并按病历开具处方。
+                药师端审核已支付处方后完成发药，系统同步扣减库存并保留发药记录，方便后续追溯。
+                """,
+                NewsType.NEWS,
+                LocalDateTime.now().minusDays(1)
+        );
+        upsertNews(
+                "门诊预约缴费提醒",
+                """
+                患者预约成功后，请及时进入“缴费订单”完成挂号费支付；未完成支付的预约不会进入医生接诊列表。
+                若需要取消预约，请在就诊前通过“我的预约”页面操作，系统会释放对应号源。
+                就诊当天请携带有效证件或就诊卡号，按照预约时段提前到院报到。
+                """,
+                NewsType.NOTICE,
+                LocalDateTime.now().minusHours(8)
+        );
+        upsertNews(
+                "智慧医院门户上线",
+                """
+                智慧医院门户现已上线，提供首页轮播、新闻公告、科室导航、专家介绍、在线挂号和多角色工作台入口。
+                患者可完成注册、登录、预约、缴费和查看病历处方；医生可管理接诊、诊断和开方；药师可审核处方并发药。
+                管理员可维护用户审批、科室、医生、药师、排班、药品、新闻公告和订单统计，保证业务数据统一流转。
+                """,
+                NewsType.BANNER,
+                LocalDateTime.now().minusHours(3)
+        );
+        upsertNews(
+                "多科室门诊号源开放",
+                """
+                心内科、呼吸科、儿科、消化内科、神经内科、骨科等科室已开放未来三日预约号源。
+                号源会随医生排班实时展示，患者可按科室筛选医生，并结合日期、时段和剩余名额选择合适预约。
+                若某时段显示余号不足，请选择其他医生或其他日期，避免集中到院等待。
+                """,
+                NewsType.NEWS,
+                LocalDateTime.now().minusDays(2)
+        );
+        upsertNews(
+                "药房发药窗口服务时间",
+                """
+                门诊药房服务时间为每日 08:00-17:30，急诊用药请按院内急诊药房指引办理。
+                患者需先完成处方订单缴费，药师审核通过并发药后，系统会更新处方状态和药品库存。
+                取药时请核对姓名、药品名称、规格、数量和用法用量，如有疑问可现场咨询药师。
+                """,
+                NewsType.NOTICE,
+                LocalDateTime.now().minusDays(1).minusHours(2)
+        );
+        upsertNews(
+                "专科门诊服务升级",
+                """
+                专科门诊服务已接入统一预约与工作台流程，支持患者在线预约、医生诊断开方、药师审方发药和后台统计。
+                各科室排班、医生信息、药品库存与新闻公告均由后台统一维护，前台页面会自动读取最新数据。
+                后续将继续完善复诊提醒、慢病随访和线上咨询等服务能力。
+                """,
+                NewsType.BANNER,
+                LocalDateTime.now().minusHours(5)
+        );
+    }
+
+    private void upsertNews(String title, String content, NewsType type, LocalDateTime publishedAt) {
+        News news = newsRepository.findByTitle(title).orElseGet(News::new);
+        boolean isNew = news.getId() == null;
+        boolean shouldFillContent = news.getContent() == null || news.getContent().length() < 80;
+        news.setTitle(title);
+        if (shouldFillContent) {
+            news.setContent(content.strip());
+        }
+        if (isNew || news.getType() == null) {
+            news.setType(type);
+        }
+        if (isNew || news.getStatus() == null) {
+            news.setStatus(CommonStatus.ACTIVE);
+        }
+        news.setPublishedAt(news.getPublishedAt() == null ? publishedAt : news.getPublishedAt());
+        newsRepository.save(news);
     }
 
     private Department department(String name, String location) {

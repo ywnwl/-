@@ -314,7 +314,7 @@ p {
 .quick-band {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   margin-top: 18px;
 }
 
@@ -507,6 +507,68 @@ p {
   font-weight: 800;
 }
 
+.register-link-button {
+  align-items: center;
+  background: #e8f4f3;
+  border: 1px solid #c8dedf;
+  border-radius: 6px;
+  display: inline-flex;
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+.register-choice-panel {
+  max-width: 880px;
+}
+
+.register-choice-intro {
+  margin: 0 0 22px;
+}
+
+.register-choice-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.register-choice-card {
+  background: #f8fbfb;
+  border: 1px solid #e3edf0;
+  border-radius: 8px;
+  color: #173945;
+  display: grid;
+  gap: 8px;
+  min-height: 160px;
+  padding: 20px;
+}
+
+.register-choice-card:hover {
+  border-color: var(--hm-primary);
+}
+
+.register-choice-card .el-icon {
+  align-items: center;
+  background: #e8f4f3;
+  border-radius: 6px;
+  color: var(--hm-primary);
+  display: inline-flex;
+  font-size: 24px;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+.register-choice-card span {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.register-choice-card small {
+  color: var(--hm-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .form-panel,
 .subpage-head,
 .news-board,
@@ -685,6 +747,7 @@ p {
 
   .quick-band,
   .department-grid,
+  .register-choice-grid,
   .form-grid,
   .doctor-card,
   .news-row {

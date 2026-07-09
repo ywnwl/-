@@ -2,6 +2,7 @@ import { createMemoryHistory, createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore, targetPathForRole } from '@/stores/auth'
 import HomeView from '@/views/public/HomeView.vue'
 import LoginView from '@/views/public/LoginView.vue'
+import RegisterView from '@/views/public/RegisterView.vue'
 import RegisterPatientView from '@/views/public/RegisterPatientView.vue'
 import RegisterDoctorView from '@/views/public/RegisterDoctorView.vue'
 import RegisterPharmacistView from '@/views/public/RegisterPharmacistView.vue'
@@ -14,6 +15,7 @@ import WorkspaceLayout from '@/layouts/WorkspaceLayout.vue'
 export const routes = [
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: LoginView },
+    { path: '/register', name: 'register', component: RegisterView, meta: { title: '账号注册' } },
     { path: '/departments', name: 'departments', component: DepartmentsView },
     { path: '/doctors', name: 'doctors', component: DoctorsView },
     { path: '/news', name: 'news', component: NewsView },
