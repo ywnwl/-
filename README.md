@@ -95,3 +95,11 @@ SELECT username, password, real_name, role, status FROM users ORDER BY role, use
 npm run frontend:test
 npm run frontend:build
 ```
+## 演示门诊闭环
+
+1. 患者登录，预约挂号，进入订单页支付挂号费。
+2. 医生登录，在接诊列表筛选“待接诊”，填写诊断和医嘱。
+3. 医生基于该次就诊开具一次处方；系统展示患者 ID、就诊卡号、预约 ID、病历 ID，且不允许重复开方。
+4. 患者登录，支付处方订单。
+5. 药师登录，审核已支付处方，再执行发药；库存不足、未审核、已发药都会被系统拦截。
+6. 管理员登录，查看用户、预约、订单、处方和低库存药品摘要。
