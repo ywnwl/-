@@ -95,6 +95,31 @@ Build warnings observed:
 
 These warnings did not block the build and were not introduced by this task.
 
+### Follow-up verification for the dashboard status-tag fix
+
+Command:
+
+```bash
+npm run frontend:test -- patient-workflow.contract.test.js
+```
+
+Observed result:
+
+- `PASS src/views/patient/patient-workflow.contract.test.js`
+- `2 tests passed`
+
+Command:
+
+```bash
+npm run frontend:build
+```
+
+Observed result:
+
+- exit code `0`
+- build completed successfully
+- existing `@vueuse/core` and chunk-size warnings remained, but did not block the build
+
 ## Files Changed
 
 - `frontend/src/api/patient.js`
