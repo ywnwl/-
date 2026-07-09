@@ -11,8 +11,12 @@
         <el-table-column label="医生" min-width="110">
           <template #default="{ row }">{{ row.doctor?.user?.realName || row.doctorName || '-' }}</template>
         </el-table-column>
+        <el-table-column label="科室" min-width="120">
+          <template #default="{ row }">{{ row.doctor?.department?.name || row.departmentName || '-' }}</template>
+        </el-table-column>
         <el-table-column label="状态" prop="status" width="120" />
       </el-table>
+      <el-empty v-if="appointments.length === 0" description="暂无预约记录" />
     </section>
   </div>
 </template>
@@ -23,14 +27,24 @@ import MetricCards from '@/components/MetricCards.vue'
 import { patientApi } from '@/api/patient'
 import { loadData } from '@/api/utils'
 
+const dashboard = ref({
+  appointments: 0,
+  pendingRegistrationPayments: 0,
+  pendingAppointments: 0,
+  completedAppointments: 0,
+  pendingPrescriptionPayments: 0,
+  pendingPickupPrescriptions: 0
+})
 const appointments = ref([])
 const metrics = computed(() => [
-  { label: '预约记录', value: appointments.value.length, hint: '含待支付与已完成' },
-  { label: '待支付', value: appointments.value.filter((item) => item.status === 'PENDING_PAYMENT').length, hint: '需要完成缴费' },
-  { label: '已完成', value: appointments.value.filter((item) => item.status === 'COMPLETED').length, hint: '可查看病历处方' }
+  { label: '待缴挂号费', value: dashboard.value.pendingRegistrationPayments ?? 0, hint: '需要先支付后接诊' },
+  { label: '待接诊预约', value: dashboard.value.pendingAppointments ?? 0, hint: '医生可接诊的预约' },
+  { label: '待缴处方费', value: dashboard.value.pendingPrescriptionPayments ?? 0, hint: '支付后进入药房审核' },
+  { label: '待取药', value: dashboard.value.pendingPickupPrescriptions ?? 0, hint: '药师审核后可取药' }
 ])
 
 onMounted(async () => {
+  dashboard.value = await loadData(patientApi.dashboard, dashboard.value)
   appointments.value = await loadData(patientApi.appointments, [])
 })
 </script>

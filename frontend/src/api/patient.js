@@ -1,6 +1,7 @@
 import { api } from './client'
 
 export const patientApi = {
+  dashboard: () => api.get('/patient/dashboard'),
   profile: () => api.get('/patient/profile'),
   updateProfile: (payload) => api.put('/patient/profile', payload),
   departments: () => api.get('/patient/departments'),
