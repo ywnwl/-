@@ -307,13 +307,30 @@ class DocumentedApiFlowTest {
 
         mockMvc.perform(get("/api/pharmacist/dashboard").header("Authorization", bearer(pharmacistToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.pendingReview").value(1))
+                .andExpect(jsonPath("$.data.paid").value(1))
+                .andExpect(jsonPath("$.data.dispensed").value(0))
+                .andExpect(jsonPath("$.data.lowStockMedicines").value(0));
         mockMvc.perform(get("/api/pharmacist/prescriptions").param("status", "PAID").header("Authorization", bearer(pharmacistToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data[0].prescriptionId").value(prescriptionId))
+                .andExpect(jsonPath("$.data[0].patientId").value(data.patient.getId()))
+                .andExpect(jsonPath("$.data[0].patientName").value(data.patientUser.getRealName()))
+                .andExpect(jsonPath("$.data[0].medicalCardNo").value(data.patient.getMedicalCardNo()))
+                .andExpect(jsonPath("$.data[0].doctorName").value(data.doctorUser.getRealName()))
+                .andExpect(jsonPath("$.data[0].diagnosis").isString())
+                .andExpect(jsonPath("$.data[0].status").value("PAID"))
+                .andExpect(jsonPath("$.data[0].totalAmount").value(24))
+                .andExpect(jsonPath("$.data[0].itemCount").value(1))
+                .andExpect(jsonPath("$.data[0].dispensable").value(false));
         mockMvc.perform(get("/api/pharmacist/prescriptions/{id}", prescriptionId).header("Authorization", bearer(pharmacistToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(prescriptionId));
+        mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/dispense", prescriptionId).header("Authorization", bearer(pharmacistToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
         mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/approve", prescriptionId).header("Authorization", bearer(pharmacistToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("APPROVED"));
@@ -323,6 +340,12 @@ class DocumentedApiFlowTest {
         mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/dispense", prescriptionId).header("Authorization", bearer(pharmacistToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("DISPENSED"));
+        mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/approve", prescriptionId).header("Authorization", bearer(pharmacistToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+        mockMvc.perform(post("/api/pharmacist/prescriptions/{id}/dispense", prescriptionId).header("Authorization", bearer(pharmacistToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
         mockMvc.perform(get("/api/pharmacist/medicines").header("Authorization", bearer(pharmacistToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));

@@ -6,35 +6,67 @@ import com.hospital.hospitalmanagement.medicine.Medicine;
 import com.hospital.hospitalmanagement.medicine.MedicineRepository;
 import com.hospital.hospitalmanagement.prescription.PharmacistPrescriptionService;
 import com.hospital.hospitalmanagement.prescription.Prescription;
+import com.hospital.hospitalmanagement.prescription.PrescriptionItemRepository;
 import com.hospital.hospitalmanagement.prescription.PrescriptionRepository;
 import com.hospital.hospitalmanagement.prescription.PrescriptionStatus;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/pharmacist")
 public class PharmacistController {
+    private static final int LOW_STOCK_THRESHOLD = 10;
+
     private final PrescriptionRepository prescriptionRepository;
+    private final PrescriptionItemRepository prescriptionItemRepository;
     private final PharmacistPrescriptionService pharmacistPrescriptionService;
     private final MedicineRepository medicineRepository;
 
     public PharmacistController(PrescriptionRepository prescriptionRepository,
+                                PrescriptionItemRepository prescriptionItemRepository,
                                 PharmacistPrescriptionService pharmacistPrescriptionService,
                                 MedicineRepository medicineRepository) {
         this.prescriptionRepository = prescriptionRepository;
+        this.prescriptionItemRepository = prescriptionItemRepository;
         this.pharmacistPrescriptionService = pharmacistPrescriptionService;
         this.medicineRepository = medicineRepository;
     }
 
     @GetMapping("/dashboard")
     public ApiResponse<Map<String, Long>> dashboard() {
-        return ApiResponse.ok(Map.of("prescriptions", prescriptionRepository.count(), "medicines", medicineRepository.count()));
+        List<Prescription> prescriptions = prescriptionRepository.findAll();
+        long paid = countByStatus(prescriptions, PrescriptionStatus.PAID);
+        long approved = countByStatus(prescriptions, PrescriptionStatus.APPROVED);
+        long dispensed = countByStatus(prescriptions, PrescriptionStatus.DISPENSED);
+        long lowStockMedicines = medicineRepository.findAll().stream()
+                .filter(medicine -> medicine.getStock() != null && medicine.getStock() <= LOW_STOCK_THRESHOLD)
+                .count();
+
+        Map<String, Long> data = new LinkedHashMap<>();
+        data.put("pendingReview", paid);
+        data.put("paid", paid);
+        data.put("approved", approved);
+        data.put("dispensed", dispensed);
+        data.put("lowStockMedicines", lowStockMedicines);
+        data.put("prescriptions", (long) prescriptions.size());
+        data.put("medicines", medicineRepository.count());
+        return ApiResponse.ok(data);
     }
 
     @GetMapping("/prescriptions")
-    public ApiResponse<List<Prescription>> prescriptions(@RequestParam(required = false) PrescriptionStatus status) {
-        return ApiResponse.ok(status == null ? prescriptionRepository.findAll() : prescriptionRepository.findByStatus(status));
+    public ApiResponse<List<PharmacistPrescriptionView>> prescriptions(@RequestParam(required = false) PrescriptionStatus status) {
+        List<Prescription> prescriptions = status == null
+                ? prescriptionRepository.findAll()
+                : prescriptionRepository.findByStatus(status);
+        return ApiResponse.ok(prescriptions.stream().map(this::toView).toList());
     }
 
     @GetMapping("/prescriptions/{id}")
@@ -60,5 +92,25 @@ public class PharmacistController {
     @GetMapping("/medicines")
     public ApiResponse<List<Medicine>> medicines() {
         return ApiResponse.ok(medicineRepository.findAll());
+    }
+
+    private long countByStatus(List<Prescription> prescriptions, PrescriptionStatus status) {
+        return prescriptions.stream().filter(prescription -> prescription.getStatus() == status).count();
+    }
+
+    private PharmacistPrescriptionView toView(Prescription prescription) {
+        return new PharmacistPrescriptionView(
+                prescription.getId(),
+                prescription.getPatient().getId(),
+                prescription.getPatient().getUser().getRealName(),
+                prescription.getPatient().getMedicalCardNo(),
+                prescription.getDoctor().getUser().getRealName(),
+                prescription.getRecord().getDiagnosis(),
+                prescription.getStatus(),
+                prescription.getTotalAmount(),
+                prescriptionItemRepository.findByPrescriptionId(prescription.getId()).size(),
+                prescription.getStatus() == PrescriptionStatus.APPROVED,
+                prescription.getCreatedAt()
+        );
     }
 }
