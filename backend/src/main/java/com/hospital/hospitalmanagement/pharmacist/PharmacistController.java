@@ -12,6 +12,7 @@ import com.hospital.hospitalmanagement.prescription.PrescriptionStatus;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,7 +67,10 @@ public class PharmacistController {
         List<Prescription> prescriptions = status == null
                 ? prescriptionRepository.findAll()
                 : prescriptionRepository.findByStatus(status);
-        return ApiResponse.ok(prescriptions.stream().map(this::toView).toList());
+        Map<Long, Long> itemCounts = countItemsByPrescriptionId(prescriptions);
+        return ApiResponse.ok(prescriptions.stream()
+                .map(prescription -> toView(prescription, itemCounts.getOrDefault(prescription.getId(), 0L)))
+                .toList());
     }
 
     @GetMapping("/prescriptions/{id}")
@@ -98,7 +102,22 @@ public class PharmacistController {
         return prescriptions.stream().filter(prescription -> prescription.getStatus() == status).count();
     }
 
-    private PharmacistPrescriptionView toView(Prescription prescription) {
+    private Map<Long, Long> countItemsByPrescriptionId(List<Prescription> prescriptions) {
+        List<Long> prescriptionIds = prescriptions.stream()
+                .map(Prescription::getId)
+                .toList();
+        if (prescriptionIds.isEmpty()) {
+            return Map.of();
+        }
+
+        return prescriptionItemRepository.findByPrescriptionIdIn(prescriptionIds).stream()
+                .collect(Collectors.groupingBy(
+                        item -> item.getPrescription().getId(),
+                        Collectors.counting()
+                ));
+    }
+
+    private PharmacistPrescriptionView toView(Prescription prescription, long itemCount) {
         return new PharmacistPrescriptionView(
                 prescription.getId(),
                 prescription.getPatient().getId(),
@@ -108,7 +127,7 @@ public class PharmacistController {
                 prescription.getRecord().getDiagnosis(),
                 prescription.getStatus(),
                 prescription.getTotalAmount(),
-                prescriptionItemRepository.findByPrescriptionId(prescription.getId()).size(),
+                itemCount,
                 prescription.getStatus() == PrescriptionStatus.APPROVED,
                 prescription.getCreatedAt()
         );
