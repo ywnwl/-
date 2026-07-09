@@ -7,12 +7,21 @@
         <el-table-column label="患者" min-width="120">
           <template #default="{ row }">{{ row.patient?.user?.realName || row.patientName || '-' }}</template>
         </el-table-column>
+        <el-table-column label="患者ID" width="100">
+          <template #default="{ row }">{{ row.patient?.id || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="就诊卡号" min-width="130">
+          <template #default="{ row }">{{ row.patient?.medicalCardNo || '-' }}</template>
+        </el-table-column>
         <el-table-column prop="symptomDesc" label="症状描述" min-width="180" />
         <el-table-column prop="status" label="状态" width="120" />
-        <el-table-column label="操作" width="220">
+        <el-table-column label="处方" width="120">
+          <template #default="{ row }">{{ row.prescriptionId ? `已开方 #${row.prescriptionId}` : '未开方' }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="240">
           <template #default="{ row }">
-            <el-button type="primary" text @click="openDiagnose(row)">诊断</el-button>
-            <el-button text :disabled="row.status !== 'COMPLETED'" @click="openPrescription(row)">开处方</el-button>
+            <el-button type="primary" text @click="openDiagnose(row)">{{ row.status === 'COMPLETED' ? '修改诊断' : '诊断' }}</el-button>
+            <el-button text :disabled="!row.canPrescribe" @click="openPrescription(row)">{{ row.prescriptionId ? '已开方' : '开处方' }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -35,6 +44,10 @@
       <el-form label-position="top">
         <div class="prescription-context">
           <strong>{{ currentAppointment?.patient?.user?.realName || '-' }}</strong>
+          <span>患者ID：{{ currentAppointment?.patient?.id || '-' }}</span>
+          <span>就诊卡号：{{ currentAppointment?.patient?.medicalCardNo || '-' }}</span>
+          <span>预约ID：{{ currentAppointment?.id || '-' }}</span>
+          <span>病历ID：{{ currentAppointment?.medicalRecordId || '-' }}</span>
           <span>预约号：{{ currentAppointment?.appointmentNo || '-' }}</span>
           <span>症状：{{ currentAppointment?.symptomDesc || '-' }}</span>
         </div>
@@ -83,14 +96,18 @@ const prescription = reactive({
 
 function openDiagnose(row) {
   currentAppointment.value = row
-  diagnoseForm.chiefComplaint = row.symptomDesc || ''
-  diagnoseForm.diagnosis = ''
-  diagnoseForm.advice = ''
+  diagnoseForm.chiefComplaint = row.medicalRecord?.chiefComplaint || row.symptomDesc || ''
+  diagnoseForm.diagnosis = row.medicalRecord?.diagnosis || ''
+  diagnoseForm.advice = row.medicalRecord?.advice || ''
   diagnoseVisible.value = true
 }
 
 function openPrescription(row) {
-  if (row.status !== 'COMPLETED') {
+  if (row.prescriptionId) {
+    ElMessage.warning('该次就诊已开具处方，不能重复开方')
+    return
+  }
+  if (!row.canPrescribe) {
     ElMessage.warning('请先完成诊断，再开具处方')
     return
   }
@@ -111,7 +128,11 @@ function addItem() {
 async function submitDiagnose() {
   try {
     const response = await doctorApi.diagnose(currentAppointment.value.id, diagnoseForm)
-    ElMessage.success(response.success ? '诊断已保存' : response.message)
+    if (!response.success) {
+      ElMessage.error(response.message)
+      return
+    }
+    ElMessage.success('诊断已保存')
     diagnoseVisible.value = false
     await refresh()
   } catch (err) {
@@ -122,8 +143,13 @@ async function submitDiagnose() {
 async function submitPrescription() {
   try {
     const response = await doctorApi.prescribe(currentAppointment.value.id, prescription)
-    ElMessage.success(response.success ? '处方已创建' : response.message)
+    if (!response.success) {
+      ElMessage.error(response.message)
+      return
+    }
+    ElMessage.success('处方已创建')
     prescriptionVisible.value = false
+    await refresh()
   } catch (err) {
     ElMessage.error(err.message)
   }

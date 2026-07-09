@@ -13,4 +13,13 @@ describe('doctor appointment prescription workflow', () => {
     expect(source).not.toContain('label="病历 ID"')
     expect(source).not.toContain('label="患者 ID"')
   })
+  it('shows read-only identifiers and disables prescribing after one prescription exists', () => {
+    const source = readFileSync(resolve(currentDir, 'DoctorAppointmentsView.vue'), 'utf8')
+
+    expect(source).toContain('row.patient?.id')
+    expect(source).toContain('medicalCardNo')
+    expect(source).toContain('medicalRecordId')
+    expect(source).toContain('prescriptionId')
+    expect(source).toContain('canPrescribe')
+  })
 })

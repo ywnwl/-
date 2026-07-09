@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "prescriptions")
+@Table(name = "prescriptions", uniqueConstraints = @UniqueConstraint(name = "uk_prescriptions_record", columnNames = "record_id"))
 public class Prescription {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -206,6 +206,11 @@ class DocumentedApiFlowTest {
         mockMvc.perform(get("/api/doctor/medicines").header("Authorization", bearer(doctorToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+        mockMvc.perform(get("/api/doctor/appointments").header("Authorization", bearer(doctorToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].patient.id").value(data.patient.getId()))
+                .andExpect(jsonPath("$.data[0].medicalRecordId").isNumber())
+                .andExpect(jsonPath("$.data[0].canPrescribe").value(true));
 
         String prescriptionBody = perform(post("/api/doctor/appointments/{id}/prescriptions", appointmentId)
                 .header("Authorization", bearer(doctorToken))
@@ -223,6 +228,39 @@ class DocumentedApiFlowTest {
                         }
                         """.formatted(data.medicine.getId())));
         Long prescriptionId = jsonNode(prescriptionBody).at("/data/id").asLong();
+
+        mockMvc.perform(get("/api/doctor/appointments").header("Authorization", bearer(doctorToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].prescriptionId").value(prescriptionId))
+                .andExpect(jsonPath("$.data[0].canPrescribe").value(false));
+        mockMvc.perform(post("/api/doctor/appointments/{id}/prescriptions", appointmentId)
+                        .header("Authorization", bearer(doctorToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "items": [
+                                    {
+                                      "medicineId": %d,
+                                      "quantity": 1,
+                                      "usageText": "oral",
+                                      "dosage": "daily"
+                                    }
+                                  ]
+                                }
+                                """.formatted(data.medicine.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false));
+        mockMvc.perform(post("/api/doctor/appointments/{id}/diagnose", appointmentId)
+                        .header("Authorization", bearer(doctorToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of(
+                                "chiefComplaint", "follow-up",
+                                "diagnosis", "upper respiratory infection",
+                                "advice", "updated advice after prescription"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.advice").value("updated advice after prescription"));
 
         Long prescriptionOrderId = orderRepository
                 .findByOrderTypeAndRelatedId(OrderType.PRESCRIPTION, prescriptionId)
@@ -394,6 +432,7 @@ class DocumentedApiFlowTest {
 
         Patient patient = new Patient();
         patient.setUser(patientUser);
+        patient.setMedicalCardNo("MCFLOW" + System.nanoTime());
         patientRepository.save(patient);
 
         Doctor doctor = new Doctor();
@@ -421,7 +460,7 @@ class DocumentedApiFlowTest {
         medicine.setStock(20);
         medicine = medicineRepository.save(medicine);
 
-        return new WorkflowData(department, patientUser, doctorUser, pharmacistUser, doctor, schedule, medicine);
+        return new WorkflowData(department, patientUser, doctorUser, pharmacistUser, patient, doctor, schedule, medicine);
     }
 
     private User user(String username, Role role) {
@@ -483,6 +522,7 @@ class DocumentedApiFlowTest {
             User patientUser,
             User doctorUser,
             User pharmacistUser,
+            Patient patient,
             Doctor doctor,
             DoctorSchedule schedule,
             Medicine medicine

@@ -31,7 +31,7 @@ public class DiagnosisService {
         if (!appointment.getDoctor().getId().equals(doctor.getId())) {
             throw new BusinessException("不能诊断其他医生的预约");
         }
-        if (appointment.getStatus() != AppointmentStatus.PAID) {
+        if (appointment.getStatus() != AppointmentStatus.PAID && appointment.getStatus() != AppointmentStatus.COMPLETED) {
             throw new BusinessException("预约未支付或不可诊断");
         }
         MedicalRecord record = medicalRecordRepository.findByAppointmentId(appointmentId).orElseGet(MedicalRecord::new);

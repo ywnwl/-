@@ -49,6 +49,9 @@ public class PrescriptionService {
         if (!record.getDoctor().getId().equals(doctor.getId())) {
             throw new BusinessException("不能为其他医生的病历开方");
         }
+        if (prescriptionRepository.existsByRecordId(record.getId())) {
+            throw new BusinessException("该病历已开具处方，不能重复开方");
+        }
         Prescription prescription = new Prescription();
         prescription.setRecord(record);
         prescription.setPatient(record.getPatient());

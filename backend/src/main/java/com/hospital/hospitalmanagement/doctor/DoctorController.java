@@ -2,6 +2,7 @@ package com.hospital.hospitalmanagement.doctor;
 
 import com.hospital.hospitalmanagement.appointment.Appointment;
 import com.hospital.hospitalmanagement.appointment.AppointmentRepository;
+import com.hospital.hospitalmanagement.appointment.AppointmentStatus;
 import com.hospital.hospitalmanagement.common.ApiResponse;
 import com.hospital.hospitalmanagement.common.CurrentUser;
 import com.hospital.hospitalmanagement.medicalrecord.DiagnoseRequest;
@@ -13,9 +14,11 @@ import com.hospital.hospitalmanagement.medicine.MedicineRepository;
 import com.hospital.hospitalmanagement.prescription.CreateAppointmentPrescriptionRequest;
 import com.hospital.hospitalmanagement.prescription.CreatePrescriptionRequest;
 import com.hospital.hospitalmanagement.prescription.Prescription;
+import com.hospital.hospitalmanagement.prescription.PrescriptionRepository;
 import com.hospital.hospitalmanagement.prescription.PrescriptionService;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -27,16 +30,19 @@ public class DoctorController {
     private final MedicalRecordRepository medicalRecordRepository;
     private final MedicineRepository medicineRepository;
     private final PrescriptionService prescriptionService;
+    private final PrescriptionRepository prescriptionRepository;
 
     public DoctorController(DoctorRepository doctorRepository, AppointmentRepository appointmentRepository,
                             DiagnosisService diagnosisService, MedicalRecordRepository medicalRecordRepository,
-                            MedicineRepository medicineRepository, PrescriptionService prescriptionService) {
+                            MedicineRepository medicineRepository, PrescriptionService prescriptionService,
+                            PrescriptionRepository prescriptionRepository) {
         this.doctorRepository = doctorRepository;
         this.appointmentRepository = appointmentRepository;
         this.diagnosisService = diagnosisService;
         this.medicalRecordRepository = medicalRecordRepository;
         this.medicineRepository = medicineRepository;
         this.prescriptionService = prescriptionService;
+        this.prescriptionRepository = prescriptionRepository;
     }
 
     @GetMapping("/dashboard")
@@ -46,9 +52,37 @@ public class DoctorController {
     }
 
     @GetMapping("/appointments")
-    public ApiResponse<List<Appointment>> appointments(@RequestHeader("Authorization") String authorization) {
+    public ApiResponse<List<DoctorAppointmentView>> appointments(@RequestHeader("Authorization") String authorization) {
         Doctor doctor = doctorRepository.findByUserId(CurrentUser.userId(authorization)).orElseThrow();
-        return ApiResponse.ok(appointmentRepository.findByDoctorId(doctor.getId()));
+        return ApiResponse.ok(appointmentRepository.findByDoctorId(doctor.getId()).stream()
+                .map(this::appointmentView)
+                .toList());
+    }
+
+    private DoctorAppointmentView appointmentView(Appointment appointment) {
+        Optional<MedicalRecord> record = medicalRecordRepository.findByAppointmentId(appointment.getId());
+        Long medicalRecordId = record.map(MedicalRecord::getId).orElse(null);
+        Long prescriptionId = record
+                .flatMap(medicalRecord -> prescriptionRepository.findByRecordId(medicalRecord.getId()))
+                .map(Prescription::getId)
+                .orElse(null);
+        boolean canPrescribe = appointment.getStatus() == AppointmentStatus.COMPLETED
+                && medicalRecordId != null
+                && prescriptionId == null;
+        return new DoctorAppointmentView(
+                appointment.getId(),
+                appointment.getAppointmentNo(),
+                appointment.getStatus(),
+                appointment.getSymptomDesc(),
+                appointment.getCreatedAt(),
+                appointment.getPatient(),
+                appointment.getDoctor(),
+                appointment.getSchedule(),
+                record.orElse(null),
+                medicalRecordId,
+                prescriptionId,
+                canPrescribe
+        );
     }
 
     @GetMapping("/appointments/{id}")
