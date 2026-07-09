@@ -360,7 +360,12 @@ class DocumentedApiFlowTest {
 
         mockMvc.perform(get("/api/admin/dashboard"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.users").isNumber())
+                .andExpect(jsonPath("$.data.pendingUsers").isNumber())
+                .andExpect(jsonPath("$.data.appointments").isNumber())
+                .andExpect(jsonPath("$.data.unpaidOrders").isNumber())
+                .andExpect(jsonPath("$.data.lowStockMedicines").isNumber());
         mockMvc.perform(get("/api/admin/orders/statistics"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
