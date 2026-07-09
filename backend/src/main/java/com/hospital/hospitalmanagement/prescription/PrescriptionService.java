@@ -1,6 +1,8 @@
 package com.hospital.hospitalmanagement.prescription;
 
 import com.hospital.hospitalmanagement.common.BusinessException;
+import com.hospital.hospitalmanagement.appointment.Appointment;
+import com.hospital.hospitalmanagement.appointment.AppointmentRepository;
 import com.hospital.hospitalmanagement.doctor.Doctor;
 import com.hospital.hospitalmanagement.doctor.DoctorRepository;
 import com.hospital.hospitalmanagement.medicalrecord.MedicalRecord;
@@ -22,16 +24,19 @@ public class PrescriptionService {
     private final MedicineRepository medicineRepository;
     private final MedicalRecordRepository medicalRecordRepository;
     private final DoctorRepository doctorRepository;
+    private final AppointmentRepository appointmentRepository;
     private final OrderRepository orderRepository;
 
     public PrescriptionService(PrescriptionRepository prescriptionRepository, PrescriptionItemRepository itemRepository,
                                MedicineRepository medicineRepository, MedicalRecordRepository medicalRecordRepository,
-                               DoctorRepository doctorRepository, OrderRepository orderRepository) {
+                               DoctorRepository doctorRepository, AppointmentRepository appointmentRepository,
+                               OrderRepository orderRepository) {
         this.prescriptionRepository = prescriptionRepository;
         this.itemRepository = itemRepository;
         this.medicineRepository = medicineRepository;
         this.medicalRecordRepository = medicalRecordRepository;
         this.doctorRepository = doctorRepository;
+        this.appointmentRepository = appointmentRepository;
         this.orderRepository = orderRepository;
     }
 
@@ -77,5 +82,19 @@ public class PrescriptionService {
         order.setStatus(OrderStatus.UNPAID);
         orderRepository.save(order);
         return prescription;
+    }
+
+    @Transactional
+    public Prescription createPrescriptionForAppointment(Long doctorUserId, Long appointmentId, CreateAppointmentPrescriptionRequest request) {
+        Doctor doctor = doctorRepository.findByUserId(doctorUserId)
+                .orElseThrow(() -> new BusinessException("医生信息不存在"));
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new BusinessException("预约不存在"));
+        if (!appointment.getDoctor().getId().equals(doctor.getId())) {
+            throw new BusinessException("不能为其他医生的预约开方");
+        }
+        MedicalRecord record = medicalRecordRepository.findByAppointmentId(appointmentId)
+                .orElseThrow(() -> new BusinessException("请先完成诊断，再开具处方"));
+        return createPrescription(doctorUserId, new CreatePrescriptionRequest(record.getId(), request.items()));
     }
 }

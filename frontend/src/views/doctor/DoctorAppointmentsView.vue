@@ -12,7 +12,7 @@
         <el-table-column label="操作" width="220">
           <template #default="{ row }">
             <el-button type="primary" text @click="openDiagnose(row)">诊断</el-button>
-            <el-button text @click="openPrescription(row)">开处方</el-button>
+            <el-button text :disabled="row.status !== 'COMPLETED'" @click="openPrescription(row)">开处方</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -33,7 +33,11 @@
 
     <el-dialog v-model="prescriptionVisible" title="开具处方" width="720px">
       <el-form label-position="top">
-        <el-form-item label="病历 ID"><el-input-number v-model="prescription.recordId" :min="1" /></el-form-item>
+        <div class="prescription-context">
+          <strong>{{ currentAppointment?.patient?.user?.realName || '-' }}</strong>
+          <span>预约号：{{ currentAppointment?.appointmentNo || '-' }}</span>
+          <span>症状：{{ currentAppointment?.symptomDesc || '-' }}</span>
+        </div>
         <el-table :data="prescription.items" border>
           <el-table-column label="药品">
             <template #default="{ row }">
@@ -74,7 +78,6 @@ const diagnoseVisible = ref(false)
 const prescriptionVisible = ref(false)
 const diagnoseForm = reactive({ chiefComplaint: '', diagnosis: '', advice: '' })
 const prescription = reactive({
-  recordId: 1,
   items: [{ medicineId: 1, quantity: 1, usageText: '口服', dosage: '每日一次' }]
 })
 
@@ -87,7 +90,17 @@ function openDiagnose(row) {
 }
 
 function openPrescription(row) {
+  if (row.status !== 'COMPLETED') {
+    ElMessage.warning('请先完成诊断，再开具处方')
+    return
+  }
   currentAppointment.value = row
+  prescription.items.splice(0, prescription.items.length, {
+    medicineId: medicines.value[0]?.id || 1,
+    quantity: 1,
+    usageText: '口服',
+    dosage: '每日一次'
+  })
   prescriptionVisible.value = true
 }
 
@@ -108,7 +121,7 @@ async function submitDiagnose() {
 
 async function submitPrescription() {
   try {
-    const response = await doctorApi.prescribe(prescription)
+    const response = await doctorApi.prescribe(currentAppointment.value.id, prescription)
     ElMessage.success(response.success ? '处方已创建' : response.message)
     prescriptionVisible.value = false
   } catch (err) {

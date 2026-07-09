@@ -10,6 +10,7 @@ import com.hospital.hospitalmanagement.medicalrecord.MedicalRecord;
 import com.hospital.hospitalmanagement.medicalrecord.MedicalRecordRepository;
 import com.hospital.hospitalmanagement.medicine.Medicine;
 import com.hospital.hospitalmanagement.medicine.MedicineRepository;
+import com.hospital.hospitalmanagement.prescription.CreateAppointmentPrescriptionRequest;
 import com.hospital.hospitalmanagement.prescription.CreatePrescriptionRequest;
 import com.hospital.hospitalmanagement.prescription.Prescription;
 import com.hospital.hospitalmanagement.prescription.PrescriptionService;
@@ -63,6 +64,13 @@ public class DoctorController {
     @PostMapping("/prescriptions")
     public ApiResponse<Prescription> prescribe(@RequestHeader("Authorization") String authorization, @RequestBody CreatePrescriptionRequest request) {
         return ApiResponse.ok(prescriptionService.createPrescription(CurrentUser.userId(authorization), request));
+    }
+
+    @PostMapping("/appointments/{id}/prescriptions")
+    public ApiResponse<Prescription> prescribeForAppointment(@RequestHeader("Authorization") String authorization,
+                                                             @PathVariable Long id,
+                                                             @RequestBody CreateAppointmentPrescriptionRequest request) {
+        return ApiResponse.ok(prescriptionService.createPrescriptionForAppointment(CurrentUser.userId(authorization), id, request));
     }
 
     @GetMapping("/medical-records")

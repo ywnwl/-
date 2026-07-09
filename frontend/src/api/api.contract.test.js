@@ -102,7 +102,7 @@ describe('frontend API contract', () => {
     await doctorApi.appointments()
     await doctorApi.appointment(1)
     await doctorApi.diagnose(1, { diagnosis: '上呼吸道感染' })
-    await doctorApi.prescribe({ recordId: 2 })
+    await doctorApi.prescribe(1, { items: [{ medicineId: 2, quantity: 1 }] })
     await doctorApi.records()
     await doctorApi.medicines()
     await pharmacistApi.dashboard()
@@ -118,7 +118,7 @@ describe('frontend API contract', () => {
       'GET /doctor/appointments',
       'GET /doctor/appointments/1',
       'POST /doctor/appointments/1/diagnose',
-      'POST /doctor/prescriptions',
+      'POST /doctor/appointments/1/prescriptions',
       'GET /doctor/medical-records',
       'GET /doctor/medicines',
       'GET /pharmacist/dashboard',

@@ -34,7 +34,7 @@ public class DiagnosisService {
         if (appointment.getStatus() != AppointmentStatus.PAID) {
             throw new BusinessException("预约未支付或不可诊断");
         }
-        MedicalRecord record = new MedicalRecord();
+        MedicalRecord record = medicalRecordRepository.findByAppointmentId(appointmentId).orElseGet(MedicalRecord::new);
         record.setAppointment(appointment);
         record.setPatient(appointment.getPatient());
         record.setDoctor(doctor);

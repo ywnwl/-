@@ -191,7 +191,7 @@ class DocumentedApiFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(appointmentId));
 
-        String recordBody = perform(post("/api/doctor/appointments/{id}/diagnose", appointmentId)
+        perform(post("/api/doctor/appointments/{id}/diagnose", appointmentId)
                 .header("Authorization", bearer(doctorToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json(Map.of(
@@ -199,7 +199,6 @@ class DocumentedApiFlowTest {
                         "diagnosis", "上呼吸道感染",
                         "advice", "注意休息"
                 ))));
-        Long recordId = jsonNode(recordBody).at("/data/id").asLong();
 
         mockMvc.perform(get("/api/doctor/medical-records").header("Authorization", bearer(doctorToken)))
                 .andExpect(status().isOk())
@@ -208,12 +207,11 @@ class DocumentedApiFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        String prescriptionBody = perform(post("/api/doctor/prescriptions")
+        String prescriptionBody = perform(post("/api/doctor/appointments/{id}/prescriptions", appointmentId)
                 .header("Authorization", bearer(doctorToken))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "recordId": %d,
                           "items": [
                             {
                               "medicineId": %d,
@@ -223,7 +221,7 @@ class DocumentedApiFlowTest {
                             }
                           ]
                         }
-                        """.formatted(recordId, data.medicine.getId())));
+                        """.formatted(data.medicine.getId())));
         Long prescriptionId = jsonNode(prescriptionBody).at("/data/id").asLong();
 
         Long prescriptionOrderId = orderRepository
