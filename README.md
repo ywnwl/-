@@ -17,14 +17,21 @@ CREATE DATABASE hospital_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 默认后端配置使用：
 
 - 数据库：`hospital_management`
-- 用户名：`root`
-- 密码：`123456`
+- 用户名：默认读取环境变量 `DB_USERNAME`，未设置时使用 `root`
+- 密码：读取环境变量 `DB_PASSWORD`，不要提交到 Git
 
-如需修改，编辑 `backend/src/main/resources/application.properties`。
+启动后端前，在 PowerShell 中设置你的本地 MySQL 密码：
+
+```powershell
+$env:DB_PASSWORD="你的MySQL密码"
+```
+
+如需修改数据库地址，可设置 `DB_URL`；如需修改数据库用户名，可设置 `DB_USERNAME`。
 
 ## 启动后端
 
 ```powershell
+$env:DB_PASSWORD="你的MySQL密码"
 .\mvnw.cmd -f backend\pom.xml spring-boot:run
 ```
 
