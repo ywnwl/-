@@ -1,11 +1,11 @@
 <template>
   <div class="workspace-page">
-    <section class="workspace-panel">
+    <section class="workspace-panel interactive-panel">
       <div class="panel-head">
         <h2>用户审批</h2>
         <el-button type="primary" @click="dialogVisible = true">新增管理员</el-button>
       </div>
-      <el-table :data="users" stripe>
+      <el-table :data="sortedUsers" stripe>
         <el-table-column prop="id" label="用户ID" width="90" />
         <el-table-column prop="username" label="账号" min-width="130" />
         <el-table-column prop="realName" label="姓名" min-width="110" />
@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminApi } from '@/api/admin'
 import { loadData } from '@/api/utils'
@@ -62,6 +62,16 @@ import { loadData } from '@/api/utils'
 const users = ref([])
 const dialogVisible = ref(false)
 const form = reactive({ username: '', password: '123456', realName: '', phone: '', role: 'ADMIN', status: 'ACTIVE' })
+
+function pendingFirst(user) {
+  return user.status === 'PENDING' ? 0 : 1
+}
+
+const sortedUsers = computed(() => [...users.value].sort((left, right) => {
+  const statusOrder = pendingFirst(left) - pendingFirst(right)
+  if (statusOrder !== 0) return statusOrder
+  return (right.id ?? 0) - (left.id ?? 0)
+}))
 
 async function refresh() {
   users.value = await loadData(adminApi.users.list, [])

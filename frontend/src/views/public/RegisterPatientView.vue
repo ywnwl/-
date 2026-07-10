@@ -21,7 +21,9 @@
           <el-form-item label="住址"><el-input v-model="form.address" /></el-form-item>
         </div>
         <el-alert v-if="message" :title="message" :type="success ? 'success' : 'error'" show-icon :closable="false" />
-        <el-button type="primary" native-type="submit" :loading="loading">提交注册</el-button>
+        <el-button type="primary" native-type="submit" :loading="loading" :disabled="redirecting">
+          {{ redirecting ? '即将返回首页' : '提交注册' }}
+        </el-button>
       </el-form>
     </section>
   </main>
@@ -30,10 +32,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { registerPatient } from '@/api/auth'
+import { useRegistrationRedirect } from './registration-redirect'
 
 const loading = ref(false)
 const success = ref(false)
 const message = ref('')
+const { redirecting, scheduleHomeRedirect } = useRegistrationRedirect()
 const form = reactive({
   username: '',
   password: '',
@@ -46,12 +50,18 @@ const form = reactive({
 })
 
 async function submit() {
+  if (redirecting.value) return
   loading.value = true
   message.value = ''
   try {
     const response = await registerPatient(form)
     success.value = response.success
-    message.value = response.success ? '注册成功，请返回登录。' : response.message
+    if (response.success) {
+      message.value = '注册成功，3 秒后返回网站首页。'
+      scheduleHomeRedirect()
+    } else {
+      message.value = response.message
+    }
   } catch (err) {
     success.value = false
     message.value = err.message

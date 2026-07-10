@@ -5,7 +5,12 @@
       <el-form label-position="top" @submit.prevent="save">
         <div class="form-grid">
           <el-form-item label="患者编号"><el-input :model-value="profile.id || '-'" disabled /></el-form-item>
-          <el-form-item label="性别"><el-input v-model="profile.gender" /></el-form-item>
+          <el-form-item label="性别">
+            <el-select v-model="profile.gender" class="full-width">
+              <el-option label="男" value="男" />
+              <el-option label="女" value="女" />
+            </el-select>
+          </el-form-item>
           <el-form-item label="年龄"><el-input-number v-model="profile.age" :min="0" :max="120" class="full-width" /></el-form-item>
           <el-form-item label="身份证号"><el-input v-model="profile.idCard" /></el-form-item>
           <el-form-item label="就诊卡号"><el-input v-model="profile.medicalCardNo" /></el-form-item>

@@ -14,7 +14,9 @@
           <el-form-item label="职称"><el-input v-model="form.title" /></el-form-item>
         </div>
         <el-alert v-if="message" :title="message" :type="success ? 'success' : 'error'" show-icon :closable="false" />
-        <el-button type="primary" native-type="submit" :loading="loading">提交审核</el-button>
+        <el-button type="primary" native-type="submit" :loading="loading" :disabled="redirecting">
+          {{ redirecting ? '即将返回首页' : '提交审核' }}
+        </el-button>
       </el-form>
     </section>
   </main>
@@ -23,10 +25,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { registerPharmacist } from '@/api/auth'
+import { useRegistrationRedirect } from './registration-redirect'
 
 const loading = ref(false)
 const success = ref(false)
 const message = ref('')
+const { redirecting, scheduleHomeRedirect } = useRegistrationRedirect()
 const form = reactive({
   username: '',
   password: '',
@@ -39,12 +43,18 @@ const form = reactive({
 })
 
 async function submit() {
+  if (redirecting.value) return
   loading.value = true
   message.value = ''
   try {
     const response = await registerPharmacist(form)
     success.value = response.success
-    message.value = response.success ? '申请已提交，请等待管理员审核。' : response.message
+    if (response.success) {
+      message.value = '申请已提交，请等待管理员审核，3 秒后返回网站首页。'
+      scheduleHomeRedirect()
+    } else {
+      message.value = response.message
+    }
   } catch (err) {
     success.value = false
     message.value = err.message

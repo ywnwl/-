@@ -1,6 +1,6 @@
 <template>
   <div class="workspace-page">
-    <section class="workspace-panel">
+    <section class="workspace-panel interactive-panel">
       <div class="panel-head">
         <h2>新闻公告</h2>
         <el-button type="primary" @click="openCreate">新增新闻</el-button>

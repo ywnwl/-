@@ -44,4 +44,13 @@ describe('patient workflow pages', () => {
     expect(source).not.toContain('profile.user?.id')
     expect(source).not.toContain('账号ID')
   })
+
+  it('uses structured controls for maintainable patient profile fields', () => {
+    const source = readView('PatientProfileView.vue')
+
+    expect(source).toContain('<el-select v-model="profile.gender"')
+    expect(source).toContain('<el-option label="男" value="男"')
+    expect(source).toContain('<el-option label="女" value="女"')
+    expect(source).toContain('<el-input-number v-model="profile.age"')
+  })
 })

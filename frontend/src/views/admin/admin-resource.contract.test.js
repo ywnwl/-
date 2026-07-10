@@ -25,4 +25,22 @@ describe('admin resource identity columns', () => {
     expect(source).toContain('prop="id"')
     expect(source).toContain('label="用户ID"')
   })
+
+  it('surfaces pending doctor and pharmacist approvals on the admin dashboard', () => {
+    const source = readView('AdminDashboardView.vue')
+
+    expect(source).toContain('adminApi.users.list')
+    expect(source).toContain('pendingApprovals')
+    expect(source).toContain('pendingApprovalCount')
+    expect(source).toContain('待审核提醒')
+    expect(source).toContain('to="/admin/users"')
+  })
+
+  it('keeps pending approval users at the top of the user approval table', () => {
+    const source = readView('AdminUsersView.vue')
+
+    expect(source).toContain('sortedUsers')
+    expect(source).toContain('pendingFirst')
+    expect(source).toContain(':data="sortedUsers"')
+  })
 })

@@ -1,6 +1,9 @@
 <template>
   <main class="portal-subpage">
-    <router-link class="back-link" to="/news">返回新闻公告</router-link>
+    <nav class="detail-nav" aria-label="新闻详情导航">
+      <router-link class="back-link" to="/news">返回新闻公告</router-link>
+      <router-link class="back-link home-link" to="/">返回网站首页</router-link>
+    </nav>
     <section v-if="item" class="news-detail">
       <p class="eyebrow">{{ typeLabel }}</p>
       <h1>{{ item.title }}</h1>

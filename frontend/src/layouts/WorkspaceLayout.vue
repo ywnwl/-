@@ -22,8 +22,24 @@
           <strong>{{ route.meta.title || roleName }}</strong>
         </div>
         <div class="topbar-actions">
-          <span>{{ auth.user?.realName || auth.user?.username }}</span>
-          <el-button @click="logout">退出</el-button>
+          <el-dropdown class="topbar-user-menu" trigger="hover" @command="handleUserCommand">
+            <button class="topbar-avatar" type="button" aria-label="用户菜单">
+              <img v-if="avatarUrl" :src="avatarUrl" :alt="`${displayName}头像`" />
+              <span v-else>{{ initials }}</span>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <div class="topbar-user-summary">
+                  <strong>{{ displayName }}</strong>
+                  <span>{{ roleName }}账号</span>
+                </div>
+                <el-dropdown-item command="avatar">更换头像</el-dropdown-item>
+                <el-dropdown-item v-if="profilePath" command="profile">个人信息</el-dropdown-item>
+                <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <input ref="avatarInput" class="topbar-avatar-input" type="file" accept="image/*" @change="handleAvatarChange" />
         </div>
       </header>
       <router-view />
@@ -32,7 +48,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Calendar, Document, FirstAidKit, HomeFilled, List, Money, OfficeBuilding, Tickets, User, UserFilled } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
@@ -83,6 +99,44 @@ const menus = {
 
 const roleName = computed(() => roleNameMap[auth.role] || '医院')
 const menu = computed(() => menus[auth.role] || [])
+const displayName = computed(() => auth.user?.realName || auth.user?.username || '用户')
+const initials = computed(() => String(displayName.value).trim().slice(0, 2).toUpperCase() || '医')
+const avatarInput = ref(null)
+const localAvatar = ref('')
+const avatarStorageKey = computed(() => `hospital_avatar_${auth.user?.userId || auth.user?.id || auth.user?.username || 'guest'}`)
+const avatarUrl = computed(() => localAvatar.value || auth.user?.avatarUrl || auth.user?.avatar || '')
+const profilePath = computed(() => menu.value.find((item) => item.label === '个人信息')?.path || '')
+
+watch(avatarStorageKey, (key) => {
+  localAvatar.value = localStorage.getItem(key) || ''
+}, { immediate: true })
+
+function handleUserCommand(command) {
+  if (command === 'avatar') {
+    avatarInput.value?.click()
+    return
+  }
+  if (command === 'profile' && profilePath.value) {
+    router.push(profilePath.value)
+    return
+  }
+  if (command === 'logout') {
+    logout()
+  }
+}
+
+function handleAvatarChange(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    const result = String(reader.result || '')
+    localAvatar.value = result
+    localStorage.setItem(avatarStorageKey.value, result)
+  }
+  reader.readAsDataURL(file)
+  event.target.value = ''
+}
 
 function logout() {
   auth.logout()
