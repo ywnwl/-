@@ -11,6 +11,7 @@
         <div class="avatar">{{ (doctor.user?.realName || '医').slice(0, 1) }}</div>
         <div>
           <strong>{{ doctor.user?.realName || '专家医生' }}</strong>
+          <span>医生ID：{{ doctor.id || '-' }}</span>
           <span>{{ doctor.title || '主任医师' }} · {{ doctor.department?.name || '临床科室' }}</span>
           <p>{{ doctor.specialty || doctor.introduction || '擅长常见病诊疗与慢病管理。' }}</p>
         </div>

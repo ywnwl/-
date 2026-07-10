@@ -33,4 +33,13 @@ describe('doctor appointment prescription workflow', () => {
     expect(dashboardSource).toContain('prescribableAppointments')
     expect(dashboardSource).toContain('prescribedAppointments')
   })
+
+  it('shows patient identifiers on the doctor dashboard list', () => {
+    const dashboardSource = readFileSync(resolve(currentDir, 'DoctorDashboardView.vue'), 'utf8')
+
+    expect(dashboardSource).toContain('row.patient?.id')
+    expect(dashboardSource).toContain('row.patient?.medicalCardNo')
+    expect(dashboardSource).toContain('患者ID')
+    expect(dashboardSource).toContain('就诊卡号')
+  })
 })

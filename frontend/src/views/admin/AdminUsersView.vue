@@ -6,6 +6,7 @@
         <el-button type="primary" @click="dialogVisible = true">新增管理员</el-button>
       </div>
       <el-table :data="users" stripe>
+        <el-table-column prop="id" label="用户ID" width="90" />
         <el-table-column prop="username" label="账号" min-width="130" />
         <el-table-column prop="realName" label="姓名" min-width="110" />
         <el-table-column prop="role" label="身份" width="130" />

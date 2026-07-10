@@ -61,35 +61,45 @@ const title = computed(() => route.meta.title)
 
 const columnsMap = {
   departments: [
+    { prop: 'id', label: '资料ID', minWidth: 90 },
     { prop: 'name', label: '名称' },
     { prop: 'location', label: '位置' },
     { prop: 'status', label: '状态' }
   ],
   doctors: [
+    { prop: 'id', label: '资料ID', minWidth: 90 },
+    { prop: 'user.id', label: '账号ID', minWidth: 90 },
     { prop: 'user.realName', label: '姓名' },
     { prop: 'department.name', label: '科室' },
     { prop: 'title', label: '职称' },
     { prop: 'specialty', label: '专长', minWidth: 180 }
   ],
   pharmacists: [
+    { prop: 'id', label: '资料ID', minWidth: 90 },
+    { prop: 'user.id', label: '账号ID', minWidth: 90 },
     { prop: 'user.realName', label: '姓名' },
     { prop: 'employeeNo', label: '工号' },
     { prop: 'title', label: '职称' }
   ],
   patients: [
+    { prop: 'id', label: '资料ID', minWidth: 90 },
+    { prop: 'user.id', label: '账号ID', minWidth: 90 },
     { prop: 'user.realName', label: '姓名' },
     { prop: 'gender', label: '性别' },
     { prop: 'age', label: '年龄' },
     { prop: 'medicalCardNo', label: '就诊卡号' }
   ],
   schedules: [
+    { prop: 'id', label: '资料ID', minWidth: 90 },
     { prop: 'doctor.user.realName', label: '医生' },
+    { prop: 'doctor.id', label: '医生ID', minWidth: 90 },
     { prop: 'workDate', label: '日期' },
     { prop: 'timeSlot', label: '时段' },
     { prop: 'availableQuota', label: '剩余号源' },
     { prop: 'status', label: '状态' }
   ],
   medicines: [
+    { prop: 'id', label: '资料ID', minWidth: 90 },
     { prop: 'name', label: '药品' },
     { prop: 'specification', label: '规格' },
     { prop: 'price', label: '单价' },

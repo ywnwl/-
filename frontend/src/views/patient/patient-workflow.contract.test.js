@@ -25,4 +25,23 @@ describe('patient workflow pages', () => {
     expect(readView('PatientPrescriptionsView.vue')).toContain('diagnosis')
     expect(readView('PatientPrescriptionsView.vue')).toContain('medicalRecordId')
   })
+
+  it('does not render mojibake in patient dashboard labels', () => {
+    const source = readView('PatientDashboardView.vue')
+
+    expect(source).not.toContain('\uFFFD')
+    expect(source).toContain('去挂号')
+    expect(source).toContain('预约号')
+    expect(source).toContain('状态')
+  })
+
+  it('shows patient-facing identifiers without exposing account ids', () => {
+    const source = readView('PatientProfileView.vue')
+
+    expect(source).toContain('profile.id')
+    expect(source).toContain('患者编号')
+    expect(source).toContain('就诊卡号')
+    expect(source).not.toContain('profile.user?.id')
+    expect(source).not.toContain('账号ID')
+  })
 })

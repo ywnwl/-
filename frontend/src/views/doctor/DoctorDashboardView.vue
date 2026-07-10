@@ -11,6 +11,12 @@
         <el-table-column label="患者" min-width="120">
           <template #default="{ row }">{{ row.patient?.user?.realName || row.patientName || '-' }}</template>
         </el-table-column>
+        <el-table-column label="患者ID" width="100">
+          <template #default="{ row }">{{ row.patient?.id || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="就诊卡号" min-width="130">
+          <template #default="{ row }">{{ row.patient?.medicalCardNo || '-' }}</template>
+        </el-table-column>
         <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="appointmentStatusMeta(row.status).type">{{ appointmentStatusMeta(row.status).label }}</el-tag>

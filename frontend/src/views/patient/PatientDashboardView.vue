@@ -4,17 +4,17 @@
     <section class="workspace-panel">
       <div class="panel-head">
         <h2>近期预约</h2>
-        <el-button type="primary" @click="$router.push('/patient/booking')">去挂�?</el-button>
+        <el-button type="primary" @click="$router.push('/patient/booking')">去挂号</el-button>
       </div>
       <el-table :data="appointments" stripe>
-        <el-table-column label="预约�?" prop="appointmentNo" min-width="150" />
+        <el-table-column label="预约号" prop="appointmentNo" min-width="150" />
         <el-table-column label="医生" min-width="110">
           <template #default="{ row }">{{ row.doctor?.user?.realName || row.doctorName || '-' }}</template>
         </el-table-column>
         <el-table-column label="科室" min-width="120">
           <template #default="{ row }">{{ row.doctor?.department?.name || row.departmentName || '-' }}</template>
         </el-table-column>
-        <el-table-column label="״̬" width="120">
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
             <el-tag :type="appointmentStatusMeta(row.status).type">
               {{ appointmentStatusMeta(row.status).label }}
@@ -44,10 +44,10 @@ const dashboard = ref({
 })
 const appointments = ref([])
 const metrics = computed(() => [
-  { label: 'Pending registration', value: dashboard.value.pendingRegistrationPayments ?? 0, hint: 'Requires payment before check-in' },
-  { label: 'Pending appointments', value: dashboard.value.pendingAppointments ?? 0, hint: 'Doctor-ready appointments' },
-  { label: 'Pending prescription payment', value: dashboard.value.pendingPrescriptionPayments ?? 0, hint: 'Pay before pharmacy review' },
-  { label: 'Pending pickup', value: dashboard.value.pendingPickupPrescriptions ?? 0, hint: 'Ready after pharmacist review' }
+  { label: '待缴挂号费', value: dashboard.value.pendingRegistrationPayments ?? 0, hint: '缴费后进入待接诊' },
+  { label: '待接诊预约', value: dashboard.value.pendingAppointments ?? 0, hint: '医生可接诊处理' },
+  { label: '待缴处方费', value: dashboard.value.pendingPrescriptionPayments ?? 0, hint: '缴费后药师审核' },
+  { label: '待取药处方', value: dashboard.value.pendingPickupPrescriptions ?? 0, hint: '审核通过后可取药' }
 ])
 
 onMounted(async () => {
@@ -55,6 +55,3 @@ onMounted(async () => {
   appointments.value = await loadData(patientApi.appointments, [])
 })
 </script>
-
-
-
